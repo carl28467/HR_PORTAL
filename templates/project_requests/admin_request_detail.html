@@ -1,0 +1,88 @@
+{% extends 'base/base_custom.html' %}
+
+{% block title %}Review Request - {{ req.title }}{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+    <h1 class="h2">Request: {{ req.title }}</h1>
+    <div class="btn-toolbar mb-2 mb-md-0">
+        <a href="{% url 'requests_admin:list' %}" class="btn btn-sm btn-outline-secondary">
+            Back to List
+        </a>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-8">
+        <div class="card shadow-sm mb-4">
+            <div class="card-body">
+                <h5>Status: <span
+                        class="badge {% if req.status == 'ACCEPTED' %}bg-success{% elif req.status == 'REJECTED' %}bg-danger{% elif req.status == 'REVIEWING' %}bg-warning text-dark{% else %}bg-secondary{% endif %}">{{
+                        req.get_status_display }}</span></h5>
+
+                <hr>
+
+                <h6>Client Information</h6>
+                <p>
+                    <strong>Company:</strong> <a href="{% url 'clients:detail' req.client.pk %}">{{ req.client.name
+                        }}</a><br>
+                    <strong>Contact:</strong> {{ req.client.contact_email }}
+                </p>
+
+                <h6>Request Details</h6>
+                <p>{{ req.description|linebreaks }}</p>
+
+                <p><strong>Budget Range:</strong> {{ req.budget_range|default:"Not specified" }}</p>
+
+                <div class="row">
+                    <div class="col-md-6">
+                        <strong>Expected Start:</strong> {{ req.expected_start_date|default:"-" }}
+                    </div>
+                    <div class="col-md-6">
+                        <strong>Expected End:</strong> {{ req.expected_end_date|default:"-" }}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        {% if req.status == 'SUBMITTED' or req.status == 'REVIEWING' %}
+        <div class="card shadow-sm mb-3">
+            <div class="card-header bg-light">
+                <h6 class="mb-0">Actions</h6>
+            </div>
+            <div class="card-body">
+                <form action="{% url 'requests_admin:accept' req.pk %}" method="post" class="mb-3">
+                    {% csrf_token %}
+                    <p class="small text-muted">This will create a new Project linked to this client.</p>
+                    <button type="submit" class="btn btn-success w-100"
+                        onclick="return confirm('Accept this request and create project?')">Accept Request</button>
+                </form>
+
+                <hr>
+
+                <form action="{% url 'requests_admin:reject' req.pk %}" method="post">
+                    {% csrf_token %}
+                    <div class="mb-2">
+                        <label for="reason" class="form-label small">Rejection Reason (Optional)</label>
+                        <textarea name="reason" id="reason" rows="2" class="form-control form-control-sm"></textarea>
+                    </div>
+                    <button type="submit" class="btn btn-danger w-100"
+                        onclick="return confirm('Reject this request?')">Reject Request</button>
+                </form>
+            </div>
+        </div>
+        {% endif %}
+
+        {% if req.created_project %}
+        <div class="card shadow-sm bg-light">
+            <div class="card-body">
+                <h6>Related Project</h6>
+                <p><a href="{% url 'projects:detail' req.created_project.pk %}">{{ req.created_project.name }}</a></p>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

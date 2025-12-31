@@ -1,0 +1,58 @@
+{% extends "base/base_custom.html" %}
+
+{% block page_title %}Payments{% endblock %}
+
+{% block content %}
+<div class="card shadow-sm border-0 rounded-3">
+    <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center border-bottom-0">
+        <h5 class="mb-0 fw-bold text-dark">
+            <i class="fas fa-money-check-alt me-2 text-primary"></i>Payments Received
+        </h5>
+    </div>
+
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0 text-nowrap">
+                <thead class="bg-light text-secondary small text-uppercase">
+                    <tr>
+                        <th class="ps-4" style="font-weight: 600;">Date</th>
+                        <th style="font-weight: 600;">Invoice</th>
+                        <th style="font-weight: 600;">Client</th>
+                        <th style="font-weight: 600;">Amount</th>
+                        <th style="font-weight: 600;">Method</th>
+                        <th class="text-end pe-4" style="font-weight: 600;">Recorded By</th>
+                    </tr>
+                </thead>
+                <tbody class="border-top-0">
+                    {% for payment in payments %}
+                    <tr>
+                        <td class="ps-4">{{ payment.received_at|date:"M d, Y" }}</td>
+                        <td>
+                            <a href="{% url 'invoices:detail' payment.invoice.pk %}"
+                                class="badge bg-light text-dark border text-decoration-none">
+                                <i class="fas fa-hashtag me-1 text-muted"></i>{{ payment.invoice.invoice_number }}
+                            </a>
+                        </td>
+                        <td>{{ payment.invoice.client.name }}</td>
+                        <td class="fw-bold text-success">${{ payment.amount }}</td>
+                        <td><span class="badge bg-info-subtle text-info border border-info-subtle">{{ payment.method }}</span></td>
+                        <td class="text-end pe-4">
+                            <span class="text-muted small">
+                                <i class="fas fa-user-circle me-1"></i>{{ payment.recorded_by.username }}
+                            </span>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="6" class="text-center py-5 text-muted">
+                            <i class="fas fa-hand-holding-usd fa-2x mb-3 text-secondary opacity-50"></i>
+                            <p class="mb-0">No payments recorded found.</p>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,30 @@
+{% extends "base/base_portal.html" %}
+{% block content %}
+<h2>My Estimates</h2>
+<table>
+    <thead>
+        <tr>
+            <th>Number</th>
+            <th>Date</th>
+            <th>Valid Until</th>
+            <th>Total</th>
+            <th>Status</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for estimate in estimates %}
+        <tr>
+            <td><a href="{% url 'portal:estimate_detail' estimate.pk %}">{{ estimate.estimate_number }}</a></td>
+            <td>{{ estimate.created_at|date:"Y-m-d" }}</td>
+            <td>{{ estimate.valid_until|date:"Y-m-d" }}</td>
+            <td>${{ estimate.total }}</td>
+            <td>{{ estimate.status }}</td>
+        </tr>
+        {% empty %}
+        <tr>
+            <td colspan="5">No estimates.</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock %}

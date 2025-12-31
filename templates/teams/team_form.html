@@ -1,0 +1,189 @@
+{% extends "base/base_custom.html" %}
+
+{% block page_title %}
+{% if object %}Edit Team: {{ object.name }}{% else %}Add New Team{% endif %}
+{% endblock %}
+
+{% block content %}
+<style>
+    .form-card {
+        background: #fff;
+        border-radius: 12px;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+        border: none;
+        padding: 30px;
+        transition: transform 0.2s ease-in-out;
+    }
+
+    .form-label {
+        font-weight: 500;
+        color: #4a5568;
+        margin-bottom: 0.5rem;
+    }
+
+    .form-control,
+    .form-select {
+        border-radius: 8px;
+        border: 1px solid #e2e8f0;
+        padding: 10px 15px;
+        transition: all 0.2s;
+    }
+
+    .form-control:focus,
+    .form-select:focus {
+        border-color: #3182ce;
+        box-shadow: 0 0 0 3px rgba(49, 130, 206, 0.1);
+    }
+
+    .help-text {
+        font-size: 0.85em;
+        color: #718096;
+        margin-top: 5px;
+    }
+
+    /* Custom scrollbar for members list */
+    select[multiple] {
+        height: 200px !important;
+        background-color: #f8fafc;
+    }
+
+    select[multiple] option {
+        padding: 8px 12px;
+        border-bottom: 1px solid #edf2f7;
+    }
+
+    select[multiple] option:hover {
+        background-color: #ebf8ff;
+    }
+
+    .btn-action {
+        padding: 10px 24px;
+        font-weight: 500;
+        border-radius: 8px;
+        letter-spacing: 0.3px;
+    }
+</style>
+
+<div class="container-fluid" style="max-width: 900px; margin-top: 20px;">
+    <div class="card form-card">
+        <h3
+            style="margin-bottom: 25px; color: #2d3748; font-weight: 600; border-bottom: 2px solid #edf2f7; padding-bottom: 15px;">
+            {% if object %}Edit Team{% else %}New Team Details{% endif %}
+        </h3>
+
+        <form method="post" class="needs-validation" novalidate id="teamForm">
+            {% csrf_token %}
+
+            {% if form.non_field_errors %}
+            <div class="alert alert-danger" role="alert" style="border-radius: 8px;">
+                {{ form.non_field_errors }}
+            </div>
+            {% endif %}
+
+            <div class="row mb-4">
+                <div class="col-md-8">
+                    <label for="{{ form.name.id_for_label }}" class="form-label">Team Name</label>
+                    <input type="text" name="{{ form.name.name }}" id="{{ form.name.id_for_label }}"
+                        class="form-control {% if form.name.errors %}is-invalid{% endif %}"
+                        value="{{ form.name.value|default:'' }}" required>
+                    {% if form.name.help_text %}
+                    <div class="help-text">{{ form.name.help_text }}</div>
+                    {% endif %}
+                    {% if form.name.errors %}
+                    <div class="invalid-feedback">
+                        {{ form.name.errors|striptags }}
+                    </div>
+                    {% endif %}
+                </div>
+
+                <div class="col-md-4">
+                    <label class="form-label">Status</label>
+                    <div class="form-check form-switch p-2 border rounded bg-light"
+                        style="padding-left: 3em !important;">
+                        {{ form.is_active }}
+                        <label class="form-check-label ms-2" for="{{ form.is_active.id_for_label }}">Active</label>
+                    </div>
+                </div>
+            </div>
+
+            <div class="mb-4">
+                <label for="{{ form.description.id_for_label }}" class="form-label">Description</label>
+                <textarea name="{{ form.description.name }}" id="{{ form.description.id_for_label }}" rows="4"
+                    class="form-control {% if form.description.errors %}is-invalid{% endif %}">{{ form.description.value|default:'' }}</textarea>
+                <div class="help-text">Briefly verify the purpose of this team.</div>
+            </div>
+
+            <hr style="margin: 30px 0; border-color: #edf2f7;">
+
+            <div class="mb-4">
+                <label for="{{ form.lead.id_for_label }}" class="form-label">Team Lead</label>
+                {{ form.lead }}
+                {% if form.lead.help_text %}
+                <div class="help-text">{{ form.lead.help_text }}</div>
+                {% endif %}
+            </div>
+
+            <div class="mb-4">
+                <label for="{{ form.members.id_for_label }}" class="form-label">Initial Members</label>
+
+                <!-- Search Filter -->
+                <div class="input-group mb-2">
+                    <span class="input-group-text bg-white border-end-0"><i class="fas fa-search text-muted"></i></span>
+                    <input type="text" id="memberSearch" class="form-control border-start-0"
+                        placeholder="Type to filter employees..." autocomplete="off">
+                </div>
+
+                {{ form.members }}
+
+                {% if form.members.help_text %}
+                <div class="help-text"><i class="fas fa-info-circle me-1"></i> {{ form.members.help_text }}</div>
+                {% endif %}
+                {% if form.members.errors %}
+                <div class="text-danger small mt-1">
+                    {{ form.members.errors|striptags }}
+                </div>
+                {% endif %}
+            </div>
+
+            <div class="d-flex justify-content-end gap-2 mt-5">
+                <a href="{% url 'teams:list' %}"
+                    class="btn btn-secondary btn-action bg-light text-dark border-0">Cancel</a>
+                <button type="submit" class="btn btn-primary btn-action shadow-sm">
+                    <i class="fas fa-check me-2"></i> Save Changes
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+    // Member Filter Script
+    document.getElementById('memberSearch').addEventListener('keyup', function (e) {
+        const searchText = e.target.value.toLowerCase();
+        const select = document.getElementById('{{ form.members.id_for_label }}');
+        const options = select.options;
+
+        for (let i = 0; i < options.length; i++) {
+            const text = options[i].text.toLowerCase();
+            if (text.includes(searchText)) {
+                options[i].style.display = "";
+            } else {
+                options[i].style.display = "none";
+            }
+        }
+    });
+
+    // Ensure Is Active switch looks right (Django CheckboxInput renders standard checkbox, we need to add class if not present)
+    document.addEventListener("DOMContentLoaded", function () {
+        const activeCheck = document.getElementById('{{ form.is_active.id_for_label }}');
+        if (activeCheck) {
+            activeCheck.classList.add('form-check-input');
+        }
+
+        const membersSelect = document.getElementById('{{ form.members.id_for_label }}');
+        if (membersSelect) {
+            membersSelect.classList.add('form-control');
+        }
+    });
+</script>
+{% endblock %}

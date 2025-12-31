@@ -1,0 +1,10 @@
+{% extends "emails/base_email.html" %}
+
+{% block content %}
+<h3>Payment Received</h3>
+<p>Hello {{ recipient.first_name }},</p>
+<p>We have recorded a payment of <strong>{{ payment.amount }}</strong> for Invoice <strong>{{
+        payment.invoice.invoice_number }}</strong>.</p>
+<p><strong>Payment Date:</strong> {{ payment.payment_date }}</p>
+<p>Thank you.</p>
+{% endblock %}

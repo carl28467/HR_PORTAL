@@ -1,0 +1,202 @@
+{% extends "base/base_custom.html" %}
+{% block title %}Team Time Cards{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1 class="h3 text-gray-800 mb-0">Team Time Cards</h1>
+        <a href="{% url 'dashboard' %}" class="btn btn-secondary btn-sm">Back to Dashboard</a>
+    </div>
+
+    <div class="card shadow mb-4">
+
+        <!-- FILTERS -->
+        <div class="card-header">
+            <form method="get" class="row g-2 align-items-center">
+
+                <!-- STATUS FILTER -->
+                <div class="col-auto">
+                    <div class="btn-group btn-group-sm" role="group">
+                        {% for key, label, color in status_buttons %}
+                        <button type="submit" name="status" value="{{ key }}"
+                            class="btn {% if current_status == key %}btn-{{ color }}{% else %}btn-outline-{{ color }}{% endif %}">
+                            {{ label }}
+                        </button>
+                        {% endfor %}
+                    </div>
+                </div>
+
+                <!-- EMPLOYEE FILTER -->
+                <div class="col-auto">
+                    <select name="employee" class="form-select form-select-sm" onchange="this.form.submit()">
+                        <option value="">All Employees</option>
+                        {% for emp in employees %}
+                        <option value="{{ emp.id }}" {% if current_employee == emp.id %}selected{% endif %}>
+                            {{ emp.get_full_name|default:emp.username }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <!-- MONTH / YEAR -->
+                <div class="col-auto">
+                    <div class="input-group input-group-sm">
+                        <select name="month" class="form-select" onchange="this.form.submit()">
+                            <option value="">Month</option>
+                            {% for m_num, m_name in months %}
+                            <option value="{{ m_num }}" {% if current_month == m_num %}selected{% endif %}>
+                                {{ m_name }}
+                            </option>
+                            {% endfor %}
+                        </select>
+
+                        <select name="year" class="form-select" onchange="this.form.submit()">
+                            <option value="">Year</option>
+                            {% for y in years %}
+                            <option value="{{ y }}" {% if current_year == y %}selected{% endif %}>
+                                {{ y }}
+                            </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                </div>
+
+                <!-- CLEAR FILTERS -->
+                <div class="col-auto">
+                    <a href="{% url 'timecards:team_list' %}" class="btn btn-outline-secondary btn-sm">
+                        Clear
+                    </a>
+                </div>
+
+            </form>
+        </div>
+
+        <!-- TABLE -->
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-bordered table-hover align-middle">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Employee</th>
+                            <th>Date</th>
+                            <th>Clock In</th>
+                            <th>Clock Out</th>
+                            <th>Total Hours</th>
+                            <th>Status</th>
+                            <th style="width: 160px;">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+
+                        {% for card in timecards %}
+                        <tr>
+                            <td>
+                                <div class="fw-bold">
+                                    {{ card.user.get_full_name|default:card.user.username }}
+                                </div>
+                                <small class="text-muted">{{ card.user.email }}</small>
+                            </td>
+
+                            <td>{{ card.date }}</td>
+                            <td>{{ card.clock_in|time:"H:i"|default:"-" }}</td>
+                            <td>{{ card.clock_out|time:"H:i"|default:"-" }}</td>
+                            <td>{{ card.total_hours }}</td>
+
+                            <td>
+                                <span class="badge
+                                    {% if card.status == 'OPEN' %}bg-primary
+                                    {% elif card.status == 'SUBMITTED' %}bg-warning
+                                    {% elif card.status == 'APPROVED' %}bg-success
+                                    {% elif card.status == 'REJECTED' %}bg-danger
+                                    {% endif %}">
+                                    {{ card.get_status_display }}
+                                </span>
+                            </td>
+
+                            <td>
+                                {% if card.status == 'SUBMITTED' %}
+                                <div class="d-flex gap-1">
+
+                                    <form action="{% url 'timecards:approve' card.id %}" method="post">
+                                        {% csrf_token %}
+                                        <button class="btn btn-success btn-sm">Approve</button>
+                                    </form>
+
+                                    <button class="btn btn-danger btn-sm" data-bs-toggle="modal"
+                                        data-bs-target="#rejectModal{{ card.id }}">
+                                        Reject
+                                    </button>
+                                </div>
+
+                                <!-- REJECT MODAL -->
+                                <div class="modal fade" id="rejectModal{{ card.id }}" tabindex="-1">
+                                    <div class="modal-dialog modal-dialog-centered">
+                                        <div class="modal-content">
+                                            <form method="post" action="{% url 'timecards:reject' card.id %}">
+                                                {% csrf_token %}
+                                                <div class="modal-header">
+                                                    <h5 class="modal-title">Reject Time Card</h5>
+                                                    <button type="button" class="btn-close"
+                                                        data-bs-dismiss="modal"></button>
+                                                </div>
+
+                                                <div class="modal-body">
+                                                    <p>
+                                                        Reject <strong>{{ card.user }}</strong>
+                                                        on <strong>{{ card.date }}</strong>
+                                                    </p>
+                                                    <textarea name="reason" class="form-control"
+                                                        placeholder="Reason (required)" required></textarea>
+                                                </div>
+
+                                                <div class="modal-footer">
+                                                    <button class="btn btn-secondary"
+                                                        data-bs-dismiss="modal">Cancel</button>
+                                                    <button class="btn btn-danger">Reject</button>
+                                                </div>
+                                            </form>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                {% elif card.status == 'OPEN' %}
+                                {% if card.clock_out %}
+                                <span class="text-warning small">
+                                    <i class="fas fa-exclamation-circle me-1"></i> Not Submitted
+                                </span>
+                                {% else %}
+                                <span class="text-muted small">
+                                    <i class="fas fa-spinner fa-spin me-1"></i> In Progress
+                                </span>
+                                {% endif %}
+
+                                {% elif card.status == 'APPROVED' %}
+                                <span class="text-success small">
+                                    <i class="fas fa-check-circle me-1"></i> Approved
+                                </span>
+
+                                {% elif card.status == 'REJECTED' %}
+                                <span class="text-danger small">
+                                    <i class="fas fa-times-circle me-1"></i> Rejected
+                                </span>
+                                {% endif %}
+                            </td>
+                        </tr>
+
+                        {% empty %}
+                        <tr>
+                            <td colspan="7" class="text-center text-muted">
+                                No team time cards found.
+                            </td>
+                        </tr>
+                        {% endfor %}
+
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+    </div>
+</div>
+{% endblock %}

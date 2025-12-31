@@ -1,0 +1,57 @@
+{% extends 'base/base_portal.html' %}
+
+{% block title %}{{ req.title }} - HR Portal{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+    <h1 class="h2">{{ req.title }}</h1>
+    <div class="btn-toolbar mb-2 mb-md-0">
+        <a href="{% url 'portal:requests:list' %}" class="btn btn-sm btn-outline-secondary">
+            Back to Requests
+        </a>
+    </div>
+</div>
+
+<div class="card shadow-sm mb-4">
+    <div class="card-body">
+        <div class="row">
+            <div class="col-md-9">
+                <h5>Description</h5>
+                <p>{{ req.description|linebreaks }}</p>
+
+                <h5>Budget Range</h5>
+                <p>{{ req.budget_range|default:"Not specified" }}</p>
+
+                <div class="row mt-4">
+                    <div class="col-md-6">
+                        <strong>Expected Start:</strong> {{ req.expected_start_date|default:"-" }}
+                    </div>
+                    <div class="col-md-6">
+                        <strong>Expected End:</strong> {{ req.expected_end_date|default:"-" }}
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3 border-start">
+                <h6>Status</h6>
+                <span
+                    class="badge w-100 py-2 {% if req.status == 'ACCEPTED' %}bg-success{% elif req.status == 'REJECTED' %}bg-danger{% elif req.status == 'REVIEWING' %}bg-warning text-dark{% else %}bg-secondary{% endif %}">
+                    {{ req.get_status_display }}
+                </span>
+
+                <h6 class="mt-4">Submitted</h6>
+                <p class="small text-muted">{{ req.submitted_at }}</p>
+
+                {% if req.status == 'REJECTED' and req.rejection_reason %}
+                <h6 class="mt-4 text-danger">Rejection Reason</h6>
+                <p class="small text-danger">{{ req.rejection_reason|linebreaksbr }}</p>
+                {% endif %}
+
+                {% if req.reviewed_by %}
+                <h6 class="mt-4">Reviewed By</h6>
+                <p class="small text-muted">{{ req.reviewed_by }}<br>{{ req.reviewed_at|default:"" }}</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

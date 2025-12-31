@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <style>
+        @page {
+            size: A4;
+            margin: 2cm;
+        }
+
+        body {
+            font-family: Helvetica, Arial, sans-serif;
+            font-size: 12pt;
+            line-height: 1.4;
+            color: #333;
+        }
+
+        .header {
+            margin-bottom: 40px;
+            border-bottom: 2px solid #333;
+            padding-bottom: 10px;
+        }
+
+        .header h1 {
+            margin: 0;
+            color: #2c3e50;
+        }
+
+        .details {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 30px;
+        }
+
+        .client-info,
+        .meta-info {
+            width: 48%;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 30px;
+        }
+
+        th,
+        td {
+            padding: 10px;
+            border-bottom: 1px solid #ddd;
+            text-align: left;
+        }
+
+        th {
+            background-color: #f8f9fa;
+            font-weight: bold;
+        }
+
+        .total {
+            text-align: right;
+            font-size: 14pt;
+            font-weight: bold;
+            margin-top: 20px;
+        }
+
+        .footer {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            text-align: center;
+            font-size: 10pt;
+            color: #777;
+            border-top: 1px solid #ddd;
+            padding-top: 10px;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="header">
+        <h1>ESTIMATE</h1>
+        <p>{{ estimate.estimate_number }}</p>
+    </div>
+
+    <div class="details">
+        <div class="client-info">
+            <strong>For:</strong><br>
+            {{ estimate.project.client.name }}<br>
+        </div>
+        <div class="meta-info">
+            <strong>Date:</strong> {{ estimate.created_at|date:"Y-m-d" }}<br>
+            <strong>Valid Until:</strong> {{ estimate.valid_until|date:"Y-m-d" }}<br>
+            <strong>Status:</strong> {{ estimate.status }}
+        </div>
+    </div>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Description</th>
+                <th style="text-align: right;">Amount</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for item in estimate.line_items.all %}
+            <tr>
+                <td>{{ item.description }}</td>
+                <td style="text-align: right;">{{ item.line_total }}</td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td>Project Estimate: {{ estimate.project.name }}</td>
+                <td style="text-align: right;">{{ estimate.total }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    <div class="total">
+        Total: {{ estimate.total }}
+    </div>
+
+    <div class="footer">
+        <p>This is an estimate, not an invoice.</p>
+    </div>
+</body>
+
+</html>

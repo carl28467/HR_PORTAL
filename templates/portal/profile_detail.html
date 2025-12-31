@@ -1,0 +1,44 @@
+{% extends 'base_portal.html' %}
+
+{% block title %}My Profile - HR Portal{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <div class="row">
+        <div class="col-md-8 mx-auto">
+            <div class="card shadow-sm">
+                <div class="card-header bg-white d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0">Company Profile</h5>
+                    <a href="{% url 'portal:profile_edit' %}" class="btn btn-primary btn-sm">Edit Profile</a>
+                </div>
+                <div class="card-body">
+                    <dl class="row">
+                        <dt class="col-sm-3">Company Name</dt>
+                        <dd class="col-sm-9">{{ client.name }}</dd>
+
+                        <dt class="col-sm-3">Contact Email</dt>
+                        <dd class="col-sm-9"><a href="mailto:{{ client.contact_email }}">{{ client.contact_email }}</a>
+                        </dd>
+
+                        <dt class="col-sm-3">Contact Phone</dt>
+                        <dd class="col-sm-9">{{ client.contact_phone|default:"-" }}</dd>
+
+                        <dt class="col-sm-3">Status</dt>
+                        <dd class="col-sm-9">
+                            <span
+                                class="badge {% if client.status == 'ACTIVE' %}bg-success{% else %}bg-secondary{% endif %}">
+                                {{ client.get_status_display }}
+                            </span>
+                        </dd>
+                    </dl>
+
+                    <h6 class="mt-4 border-bottom pb-2">Internal Notes (Visible to you)</h6>
+                    <div class="text-muted small">
+                        {{ client.notes|default:"No notes."|linebreaks }}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

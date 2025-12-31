@@ -1,0 +1,119 @@
+{% extends "base/base_custom.html" %}
+
+{% block page_title %}
+Employee Profile: {{ employee.get_full_name }}
+{% endblock %}
+
+{% block content %}
+<div style="display: flex; gap: 20px;">
+    <!-- Profile Card -->
+    <div style="flex: 1; min-width: 300px;">
+        <div class="card">
+            <div style="text-align: center; margin-bottom: 20px;">
+                {% if employee.avatar %}
+                <img src="{{ employee.avatar.url }}" alt="Profile Photo"
+                    style="width: 150px; height: 150px; border-radius: 50%; object-fit: cover; border: 3px solid #eee;">
+                {% else %}
+                <div
+                    style="width: 150px; height: 150px; border-radius: 50%; background: #eee; margin: 0 auto; display: flex; align-items: center; justify-content: center; font-size: 3em; color: #aaa;">
+                    {{ employee.first_name|first }}{{ employee.last_name|first }}
+                </div>
+                {% endif %}
+                <h3 style="margin-top: 15px;">{{ employee.get_full_name }}</h3>
+                <p style="color: #666;">{{ employee.email }}</p>
+                <span class="badge badge-success">{% if employee.is_active %}Active{% else %}Inactive{% endif %}</span>
+            </div>
+
+            <hr style="margin: 20px 0; border: 0; border-top: 1px solid #eee;">
+
+            <div style="margin-bottom: 15px;">
+                <label style="color: #888; display: block; font-size: 0.9em;">Employee ID</label>
+                <div>{{ employee.employee_id|default:"-" }}</div>
+            </div>
+
+            <div style="margin-bottom: 15px;">
+                <label style="color: #888; display: block; font-size: 0.9em;">Contact Number</label>
+                <div>{{ employee.phone_number|default:"-" }}</div>
+            </div>
+
+            <div style="margin-bottom: 15px;">
+                <label style="color: #888; display: block; font-size: 0.9em;">Address</label>
+                <div>{{ employee.address|linebreaksbr|default:"-" }}</div>
+            </div>
+
+            <div style="margin-top: 30px;">
+                <a href="{% url 'accounts:employee_update' employee.pk %}" class="btn btn-secondary"
+                    style="width: 100%; display: block; text-align: center;">Edit Profile</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Details Column -->
+    <div style="flex: 2;">
+        <!-- Current Position -->
+        <div class="card" style="margin-bottom: 20px;">
+            <h3>Current Role</h3>
+            <div style="margin-top: 15px;">
+                <div>
+                    <label style="color: #888; display: block; font-size: 0.9em;">Role</label>
+                    <div style="font-size: 1.1em; font-weight: 500;">
+                        {% for role in employee.roles.all %}
+                        {{ role.name }}{% if not forloop.last %}, {% endif %}
+                        {% empty %}
+                        No Role Assigned
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Teams -->
+        <div class="card" style="margin-bottom: 20px;">
+            <h3>Teams</h3>
+            <div style="margin-top: 15px;">
+                {% for tm in employee.team_memberships.all %}
+                <div style="margin-bottom: 10px; padding-bottom: 10px; border-bottom: 1px solid #eee;">
+                    <strong><a href="{% url 'teams:detail' tm.team.id %}">{{ tm.team.name }}</a></strong>
+                    <span class="badge badge-info">{{ tm.get_role_display }}</span>
+                    {% if tm.role == 'LEAD' %}
+                    <i class="fas fa-star" title="Team Lead" style="color: gold;"></i>
+                    {% endif %}
+                </div>
+                {% empty %}
+                <p style="color: #666;">Not assigned to any team.</p>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- Role History -->
+        <div class="card">
+            <h3>Role History</h3>
+            <table class="table" style="width: 100%; margin-top: 15px;">
+                <thead>
+                    <tr style="text-align: left; border-bottom: 2px solid #eee;">
+                        <th style="padding: 10px;">Role</th>
+                        <th style="padding: 10px;">Start Date</th>
+                        <th style="padding: 10px;">End Date</th>
+                        <th style="padding: 10px;">Reason</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in role_history %}
+                    <tr style="border-bottom: 1px solid #f5f5f5;">
+                        <td style="padding: 10px;">{{ item.role.name }}</td>
+                        <td style="padding: 10px;">{{ item.start_date }}</td>
+                        <td style="padding: 10px;">{{ item.end_date|default:"Present" }}</td>
+                        <td style="padding: 10px; color: #666;">{{ item.reason }}</td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="4" style="padding: 20px; text-align: center; color: #999;">No history recorded.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

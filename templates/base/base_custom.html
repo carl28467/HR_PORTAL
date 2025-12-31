@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}HR Portal{% endblock %}</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <script src='https://cdn.jsdelivr.net/npm/fullcalendar@6.1.10/index.global.min.js'></script>
+    <link rel="stylesheet" href="https://unpkg.com/tributejs@5.1.3/dist/tribute.css">
+    <script src="https://unpkg.com/tributejs@5.1.3/dist/tribute.min.js"></script>
+    <style>
+        body {
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+            background-color: #f8f9fa;
+        }
+
+        /* Sidebar Styling */
+        #sidebar-wrapper {
+            min-height: 100vh;
+            width: 260px;
+            margin-left: -260px;
+            transition: margin 0.25s ease-out;
+            background-color: #212529;
+            color: #fff;
+            position: fixed;
+            z-index: 1000;
+            top: 0;
+            left: 0;
+            bottom: 0;
+            overflow-y: auto;
+        }
+
+        #sidebar-wrapper.toggled {
+            margin-left: 0;
+        }
+
+        #page-content-wrapper {
+            width: 100%;
+            transition: margin 0.25s ease-out;
+        }
+
+        @media (min-width: 992px) {
+            #sidebar-wrapper {
+                margin-left: 0;
+            }
+
+            #page-content-wrapper {
+                margin-left: 260px;
+            }
+
+            #sidebar-wrapper.toggled {
+                margin-left: -260px;
+            }
+        }
+
+        /* Sidebar Links */
+        .sidebar-heading {
+            padding: 1.5rem 1.25rem;
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: #fff;
+            background-color: rgba(0, 0, 0, 0.1);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            display: flex;
+            align-items: center;
+        }
+
+        .list-group-item {
+            background-color: transparent;
+            color: rgba(255, 255, 255, 0.75);
+            border: none;
+            padding: 0.75rem 1.5rem;
+            transition: all 0.2s;
+            font-size: 0.95rem;
+        }
+
+        .list-group-item:hover,
+        .list-group-item:focus {
+            background-color: rgba(255, 255, 255, 0.1);
+            color: #fff;
+            text-decoration: none;
+        }
+
+        .list-group-item.active {
+            background-color: #0d6efd;
+            color: #fff;
+            font-weight: 500;
+        }
+
+        .list-group-item i {
+            width: 25px;
+            text-align: center;
+            margin-right: 10px;
+        }
+
+        .sidebar-divider {
+            height: 0;
+            margin: 0.5rem 0;
+            overflow: hidden;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .sidebar-section-label {
+            padding: 1rem 1.5rem 0.5rem;
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05rem;
+            color: rgba(255, 255, 255, 0.4);
+            font-weight: 600;
+        }
+
+        /* Main Content Styling */
+        .container-fluid.main-container {
+            padding: 2rem;
+        }
+
+        .navbar-light {
+            background-color: #fff !important;
+            box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.075);
+        }
+
+        .online-indicator {
+            height: 10px;
+            width: 10px;
+            background-color: #28a745;
+            border-radius: 50%;
+            display: inline-block;
+            margin-left: 5px;
+        }
+
+        /* Tribute/Messages Styling */
+        .tribute-container {
+            z-index: 9999 !important;
+        }
+
+        .message-item {
+            padding: 10px;
+            margin-bottom: 10px;
+            border-radius: 4px;
+        }
+
+        .message-error {
+            background-color: #f8d7da;
+            color: #721c24;
+        }
+
+        .message-success {
+            background-color: #d4edda;
+            color: #155724;
+        }
+
+        .message-default {
+            background-color: #e2e3e5;
+            color: #383d41;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="d-flex" id="wrapper">
+        <!-- Sidebar -->
+        <div id="sidebar-wrapper">
+            <div class="sidebar-heading">
+                <i class="fas fa-building me-2"></i> HR Portal
+            </div>
+            <div class="list-group list-group-flush pb-4">
+                <a href="{% url 'dashboard' %}"
+                    class="list-group-item list-group-item-action {% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}">
+                    <i class="fas fa-tachometer-alt"></i> Dashboard
+                </a>
+
+                <div class="sidebar-section-label">Workspace</div>
+                <a href="{% url 'calendar:full_calendar' %}" class="list-group-item list-group-item-action">
+                    <i class="fas fa-calendar-alt"></i> Calendar
+                </a>
+                <a href="{% url 'projects:my_tasks' %}" class="list-group-item list-group-item-action">
+                    <i class="fas fa-tasks"></i> My Tasks
+                </a>
+
+                {% if user_type == USER_TYPE_ADMIN or user_type == USER_TYPE_EMPLOYEE %}
+                <a href="{% url 'teams:my_team' %}" class="list-group-item list-group-item-action">
+                    <i class="fas fa-users"></i> Team
+                </a>
+                <a href="{% url 'projects:list' %}" class="list-group-item list-group-item-action">
+                    <i class="fas fa-project-diagram"></i> Projects
+                </a>
+                <a href="{% url 'clients:list' %}" class="list-group-item list-group-item-action">
+                    <i class="fas fa-user-tie"></i> Clients
+                </a>
+                <a href="{% url 'announcements:list' %}" class="list-group-item list-group-item-action">
+                    <i class="fas fa-bullhorn"></i> Announcements
+                </a>
+                {% endif %}
+
+                {% if user_type == USER_TYPE_ADMIN %}
+                <div class="sidebar-section-label">Administration</div>
+                <a href="{% url 'accounts:employee_list' %}" class="list-group-item list-group-item-action">
+                    <i class="fas fa-id-card"></i> Employees
+                </a>
+                <a href="{% url 'requests_admin:list' %}" class="list-group-item list-group-item-action">
+                    <i class="fas fa-clipboard-list"></i> Project Requests
+                </a>
+                <a href="#" class="list-group-item list-group-item-action collapsed" data-bs-toggle="collapse"
+                    data-bs-target="#financeCollapse" aria-expanded="false">
+                    <i class="fas fa-file-invoice-dollar"></i> Finance <i class="fas fa-chevron-down ms-auto"
+                        style="font-size: 0.8em;"></i>
+                </a>
+                <div class="collapse bg-dark" id="financeCollapse">
+                    <a href="{% url 'estimates:list' %}"
+                        class="list-group-item list-group-item-action ps-5 small">Estimates</a>
+                    <a href="{% url 'invoices:list' %}"
+                        class="list-group-item list-group-item-action ps-5 small">Invoices</a>
+                    <a href="{% url 'payments:list' %}"
+                        class="list-group-item list-group-item-action ps-5 small">Payments</a>
+                </div>
+                {% endif %}
+
+                <div class="sidebar-section-label">Personal</div>
+                <a href="{% url 'personal_todos:list' %}" class="list-group-item list-group-item-action">
+                    <i class="fas fa-check-square"></i> My To-Do List
+                </a>
+                <a href="{% url 'personal_notes:list' %}" class="list-group-item list-group-item-action">
+                    <i class="fas fa-sticky-note"></i> My Notes
+                </a>
+                <a href="{% url 'leaves:my_list' %}" class="list-group-item list-group-item-action">
+                    <i class="fas fa-umbrella-beach"></i> My Leaves
+                </a>
+                <a href="{% url 'timecards:my_list' %}" class="list-group-item list-group-item-action">
+                    <i class="fas fa-clock"></i> My Time Cards
+                </a>
+
+                <div class="sidebar-section-label">Support</div>
+                <a href="{% url 'notifications:list' %}" class="list-group-item list-group-item-action">
+                    <i class="fas fa-bell"></i> Notifications
+                </a>
+                <a href="{% url 'knowledge_base:home' %}" class="list-group-item list-group-item-action">
+                    <i class="fas fa-book"></i> Knowledge Base
+                </a>
+                <a href="{% url 'help_articles:home' %}" class="list-group-item list-group-item-action">
+                    <i class="fas fa-question-circle"></i> Help Articles
+                </a>
+            </div>
+        </div>
+
+        <!-- Page Content Wrapper -->
+        <div id="page-content-wrapper">
+            <!-- Top Navbar -->
+            <nav class="navbar navbar-expand-lg navbar-light bg-white border-bottom sticky-top px-3">
+                <button class="btn btn-outline-secondary" id="menu-toggle"><i class="fas fa-bars"></i></button>
+
+                <div class="ms-auto d-flex align-items-center">
+                    <div class="dropdown">
+                        <a href="#" class="d-flex align-items-center text-decoration-none dropdown-toggle text-dark"
+                            id="dropdownUser1" data-bs-toggle="dropdown" aria-expanded="false">
+                            <i class="fas fa-user-circle fa-lg me-2 text-secondary"></i>
+                            <strong>{{ user.first_name|default:user.username }}</strong>
+                            {% if user.last_online %}
+                            <span class="online-indicator" title="Online"></span>
+                            {% endif %}
+                        </a>
+                        <ul class="dropdown-menu dropdown-menu-end shadow" aria-labelledby="dropdownUser1">
+                            <li><a class="dropdown-item" href="{% url 'accounts:profile_edit' %}">Profile</a></li>
+                            <li><a class="dropdown-item" href="{% url 'accounts:password_change' %}">Change Password</a>
+                            </li>
+                            <li>
+                                <hr class="dropdown-divider">
+                            </li>
+                            <li>
+                                <form action="{% url 'accounts:logout' %}" method="post" class="d-inline">
+                                    {% csrf_token %}
+                                    <button class="dropdown-item text-danger" type="submit">Logout</button>
+                                </form>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </nav>
+
+            <!-- Main Content Container -->
+            <div class="container-fluid main-container">
+                <div
+                    class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+                    <h1 class="h2">{% block page_title %}{% endblock %}</h1>
+                </div>
+
+                {% if messages %}
+                {% for message in messages %}
+                <div class="alert alert-{{ message.tags|default:'info' }} alert-dismissible fade show shadow-sm"
+                    role="alert">
+                    {{ message }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+                {% endfor %}
+                {% endif %}
+
+                {% block content %}{% endblock %}
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            var toggleButton = document.getElementById("menu-toggle");
+            var wrapper = document.getElementById("wrapper");
+
+            if (toggleButton) {
+                toggleButton.onclick = function () {
+                    wrapper.classList.toggle("toggled"); // Logic inverted for desktop by media query
+                };
+            }
+
+            // Tribute.js (Autocomplete) Initialization if needed
+            if (typeof Tribute !== 'undefined') {
+                var tribute = new Tribute({
+                    values: function (text, cb) {
+                        fetch('{% url "accounts:user_autocomplete" %}?q=' + text)
+                            .then(res => res.json())
+                            .then(data => cb(data))
+                            .catch(err => cb([]));
+                    },
+                    lookup: 'key',
+                    fillAttr: 'key',
+                    selectTemplate: function (item) { return '@' + item.original.key; },
+                    menuItemTemplate: function (item) { return item.original.value + ' (@' + item.original.key + ')'; }
+                });
+                var mentionables = document.querySelectorAll('.mentionable');
+                if (mentionables.length > 0) tribute.attach(mentionables);
+            }
+        });
+    </script>
+</body>
+
+</html>

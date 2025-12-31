@@ -1,0 +1,84 @@
+{% extends "base/base_custom.html" %}
+
+{% block page_title %}Estimates{% endblock %}
+
+{% block content %}
+<div class="card shadow-sm border-0 rounded-3">
+    <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center border-bottom-0">
+        <h5 class="mb-0 fw-bold text-dark">
+            <i class="fas fa-file-invoice-dollar me-2 text-primary"></i>Estimates
+        </h5>
+        {% if can_create %}
+        <a href="{% url 'estimates:create' %}" class="btn btn-success btn-sm rounded-pill px-3">
+            <i class="fas fa-plus me-1"></i> New Estimate
+        </a>
+        {% endif %}
+    </div>
+
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0 text-nowrap">
+                <thead class="bg-light text-secondary small text-uppercase">
+                    <tr>
+                        <th class="ps-4" style="font-weight: 600;">Number</th>
+                        <th style="font-weight: 600;">Client</th>
+                        <th style="font-weight: 600;">Project</th>
+                        <th style="font-weight: 600;">Date</th>
+                        <th style="font-weight: 600;">Total</th>
+                        <th style="font-weight: 600;">Status</th>
+                        <th class="text-end pe-4" style="font-weight: 600;">Actions</th>
+                    </tr>
+                </thead>
+                <tbody class="border-top-0">
+                    {% for estimate in estimates %}
+                    <tr>
+                        <td class="ps-4 fw-bold text-dark">
+                            <a href="{% url 'estimates:detail' estimate.pk %}" class="text-decoration-none text-dark">
+                                {{ estimate.estimate_number }}
+                            </a>
+                        </td>
+                        <td>{{ estimate.client.name }}</td>
+                        <td class="text-muted">{{ estimate.project.name|default:"-" }}</td>
+                        <td>{{ estimate.created_at|date:"M d, Y" }}</td>
+                        <td class="fw-bold text-dark">${{ estimate.total }}</td>
+                        <td>
+                            {% if estimate.status == 'DRAFT' %}
+                            <span
+                                class="badge bg-secondary-subtle text-secondary border border-secondary-subtle rounded-pill">Draft</span>
+                            {% elif estimate.status == 'SENT' %}
+                            <span
+                                class="badge bg-primary-subtle text-primary border border-primary-subtle rounded-pill">Sent</span>
+                            {% elif estimate.status == 'ACCEPTED' %}
+                            <span
+                                class="badge bg-success-subtle text-success border border-success-subtle rounded-pill">Accepted</span>
+                            {% elif estimate.status == 'REJECTED' %}
+                            <span
+                                class="badge bg-danger-subtle text-danger border border-danger-subtle rounded-pill">Rejected</span>
+                            {% elif estimate.status == 'CONVERTED' %}
+                            <span
+                                class="badge bg-info-subtle text-info border border-info-subtle rounded-pill">Converted</span>
+                            {% else %}
+                            <span class="badge bg-light text-dark border rounded-pill">{{ estimate.status }}</span>
+                            {% endif %}
+                        </td>
+                        <td class="text-end pe-4">
+                            <a href="{% url 'estimates:detail' estimate.pk %}"
+                                class="btn btn-outline-secondary btn-sm rounded-pill" title="View Details">
+                                <i class="fas fa-eye small"></i>
+                            </a>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="7" class="text-center py-5 text-muted">
+                            <i class="fas fa-file-invoice fa-2x mb-3 text-secondary opacity-50"></i>
+                            <p class="mb-0">No estimates found.</p>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

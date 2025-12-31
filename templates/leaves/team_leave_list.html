@@ -1,0 +1,102 @@
+{% extends 'base/base_custom.html' %}
+
+{% load leave_tags %}
+
+{% block page_title %}Team Leave Requests (Pending){% endblock %}
+
+{% block content %}
+<div class="card" style="background: #fff; padding: 20px; border: 1px solid #ddd;">
+    <table>
+        <thead>
+            <tr>
+                <th>Employee</th>
+                <th>Type</th>
+                <th>Balance</th>
+                <th>When</th>
+                <th>Days</th>
+                <th>Reason</th>
+                <th>Requested At</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for leave in leaves %}
+            <tr>
+                <td>
+                    <strong>{{ leave.employee.first_name }} {{ leave.employee.last_name }}</strong><br>
+                    <small>{{ leave.employee.email }}</small>
+                </td>
+                <td>{{ leave.leave_type.name }}</td>
+                <td>{% get_remaining_leave leave.employee leave.leave_type %}</td>
+                <td>{{ leave.start_date }} to {{ leave.end_date }}</td>
+                <td>{{ leave.duration_days }}</td>
+                <td>{{ leave.reason }}</td>
+                <td>{{ leave.created_at|date:"M d, Y" }}</td>
+                <td>
+                    <button onclick="openActionModal('{{ leave.id }}', 'approve')" class="btn btn-success"
+                        style="padding: 4px 8px; font-size: 0.9em;">Approve</button>
+                    <button onclick="openActionModal('{{ leave.id }}', 'reject')" class="btn btn-danger"
+                        style="padding: 4px 8px; font-size: 0.9em;">Reject</button>
+                </td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="7" style="text-align: center; color: #777;">No pending leave requests to review.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<!-- Simple Modal -->
+<div id="actionModal"
+    style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5);">
+    <div style="background: white; width: 400px; margin: 100px auto; padding: 20px; border-radius: 5px;">
+        <h3 id="modalTitle">Confirm Action</h3>
+        <form id="actionForm" method="post" action="">
+            {% csrf_token %}
+            <input type="hidden" name="action" id="modalActionInput">
+
+            <div style="margin-bottom: 15px;">
+                <label>Review Note (Optional):</label>
+                <textarea name="note" class="form-control" rows="3" style="width: 100%; margin-top: 5px;"></textarea>
+            </div>
+
+            <div style="text-align: right;">
+                <button type="button" onclick="closeActionModal()" class="btn btn-secondary">Cancel</button>
+                <button type="submit" class="btn" id="modalSubmitBtn">Confirm</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+    function openActionModal(leaveId, action) {
+        const modal = document.getElementById('actionModal');
+        const form = document.getElementById('actionForm');
+        const title = document.getElementById('modalTitle');
+        const submitBtn = document.getElementById('modalSubmitBtn');
+        const actionInput = document.getElementById('modalActionInput');
+
+        // Construct action URL for the specific leave
+        form.action = "/leaves/action/" + leaveId + "/";
+        actionInput.value = action;
+
+        if (action === 'approve') {
+            title.innerText = "Approve Leave Request";
+            submitBtn.innerText = "Approve";
+            submitBtn.className = "btn btn-success";
+        } else {
+            title.innerText = "Reject Leave Request";
+            submitBtn.innerText = "Reject";
+            submitBtn.className = "btn btn-danger";
+        }
+
+        modal.style.display = 'block';
+    }
+
+    function closeActionModal() {
+        document.getElementById('actionModal').style.display = 'none';
+    }
+</script>
+{% endblock %}

@@ -1,0 +1,10 @@
+{% extends "emails/base_email.html" %}
+
+{% block content %}
+<h3>New Project Created: {{ project.name }}</h3>
+<p>Hello {{ recipient.first_name }},</p>
+<p>A new project <strong>{{ project.name }}</strong> has been created and you are assigned as the manager.</p>
+<p><strong>Client:</strong> {{ project.client.name }}<br>
+    <strong>Start Date:</strong> {{ project.start_date }}
+</p>
+{% endblock %}

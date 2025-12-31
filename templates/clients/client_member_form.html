@@ -1,0 +1,43 @@
+{% extends "base/base_custom.html" %}
+
+{% block page_title %}Assign User to Client: {{ client.name }}{% endblock %}
+
+{% block content %}
+<div style="max-width: 600px; margin: 0 auto;">
+    <div class="card">
+        <p>Assigning a user here will grant them visibility into this client's data based on the role selected.</p>
+
+        <form method="post">
+            {% csrf_token %}
+
+            {% if form.non_field_errors %}
+            <div class="message-error" style="padding: 10px; margin-bottom: 10px;">
+                {{ form.non_field_errors }}
+            </div>
+            {% endif %}
+
+            {% for field in form %}
+            <div style="margin-bottom: 15px;">
+                <label for="{{ field.id_for_label }}" style="display: block; margin-bottom: 5px;">{{ field.label
+                    }}</label>
+                {{ field }}
+                {% if field.help_text %}
+                <small style="display: block; color: #666;">{{ field.help_text }}</small>
+                {% endif %}
+                {% if field.errors %}
+                <div style="color: red; font-size: 0.8rem;">
+                    {{ field.errors }}
+                </div>
+                {% endif %}
+            </div>
+            {% endfor %}
+
+            <div style="margin-top: 20px;">
+                <button type="submit" class="btn btn-primary">Assign Member</button>
+                <a href="{% url 'clients:detail' client.pk %}" class="btn btn-secondary"
+                    style="margin-left: 10px;">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

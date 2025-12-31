@@ -1,0 +1,61 @@
+{% extends "base/base_custom.html" %}
+
+{% block title %}Teams{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2 class="mb-0 fw-bold">Teams</h2>
+    {% if perms.teams.add_team %}
+    <a href="{% url 'teams:create' %}" class="btn btn-primary">
+        <i class="fas fa-plus me-2"></i>New Team
+    </a>
+    {% endif %}
+</div>
+
+<div class="card shadow-sm border-0 rounded-3">
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="bg-light">
+                    <tr>
+                        <th class="ps-4 py-3 text-secondary text-uppercase small fw-bold" style="width: 30%;">Name</th>
+                        <th class="py-3 text-secondary text-uppercase small fw-bold" style="width: 25%;">Created By</th>
+                        <th class="py-3 text-secondary text-uppercase small fw-bold" style="width: 25%;">Members</th>
+                        <th class="pe-4 py-3 text-end text-secondary text-uppercase small fw-bold">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for team in teams %}
+                    <tr>
+                        <td class="ps-4 py-3">
+                            <span class="fw-bold text-dark">{{ team.name }}</span>
+                        </td>
+                        <td class="py-3 text-muted">
+                            {{ team.created_by.email }}
+                        </td>
+                        <td class="py-3">
+                            <span class="badge bg-light text-dark border rounded-pill px-3">
+                                <i class="fas fa-users me-1 text-secondary"></i> {{ team.membership_set.count }}
+                            </span>
+                        </td>
+                        <td class="pe-4 py-3 text-end">
+                            <a href="{% url 'teams:detail' team.pk %}"
+                                class="btn btn-sm btn-outline-primary rounded-pill">
+                                View
+                            </a>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="4" class="text-center py-5 text-muted">
+                            <i class="fas fa-users fa-3x mb-3 text-secondary opacity-50"></i>
+                            <p class="mb-0">No teams found.</p>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

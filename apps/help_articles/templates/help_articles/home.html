@@ -1,0 +1,149 @@
+{% extends 'base/base_custom.html' %}
+
+{% block title %}Help Center{% endblock %}
+{% block page_title %}Help Center{% endblock %}
+
+{% block content %}
+<style>
+    .help-header {
+        background-color: #f8f9fa;
+        border-bottom: 1px solid #e9ecef;
+        padding: 2rem;
+        border-radius: 8px 8px 0 0;
+        margin-bottom: 2rem;
+    }
+
+    .help-card {
+        border: 1px solid #e9ecef;
+        border-radius: 8px;
+        transition: box-shadow 0.2s;
+        height: 100%;
+        background-color: #fff;
+    }
+
+    .help-card:hover {
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+        border-color: #ced4da;
+    }
+
+    .help-card-header {
+        background-color: transparent;
+        border-bottom: 1px solid #f0f0f0;
+        padding: 1.25rem;
+        font-weight: 600;
+        color: #495057;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .help-list-item {
+        padding: 0.75rem 1.25rem;
+        border-bottom: 1px solid #f8f9fa;
+        display: flex;
+        align-items: center;
+        transition: background-color 0.15s;
+    }
+
+    .help-list-item:last-child {
+        border-bottom: none;
+    }
+
+    .help-list-item:hover {
+        background-color: #f8f9fa;
+    }
+
+    .help-link {
+        color: #0d6efd;
+        text-decoration: none;
+        flex-grow: 1;
+    }
+
+    .help-link:hover {
+        text-decoration: underline;
+    }
+
+    .badge-admin {
+        font-size: 0.7rem;
+        background-color: #fff3cd;
+        color: #856404;
+        border: 1px solid #ffeeba;
+        padding: 2px 6px;
+        border-radius: 4px;
+        margin-left: 8px;
+    }
+</style>
+
+<div class="container-fluid px-0">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <p class="text-muted mb-0">Internal guides and policies for employees.</p>
+        </div>
+        {% if user.is_superuser or user.is_staff %}
+        <a href="{% url 'help_articles:article_create' %}" class="btn btn-primary btn-sm">
+            <i class="fas fa-plus me-1"></i> New Article
+        </a>
+        {% endif %}
+    </div>
+
+    <!-- Featured / Important Section could go here if implemented -->
+
+    <div class="row g-4">
+        {% for category in categories %}
+        <div class="col-md-6 col-xl-4">
+            <div class="help-card">
+                <div class="help-card-header">
+                    <span>
+                        <i class="fas fa-book-open me-2 text-primary opacity-50"></i>{{ category.name }}
+                    </span>
+                    <span class="badge bg-light text-secondary rounded-pill fw-normal">{{ category.articles.count
+                        }}</span>
+                </div>
+
+                <div class="p-0">
+                    {% if category.description %}
+                    <div class="px-3 py-2 bg-light border-bottom text-muted small">
+                        {{ category.description }}
+                    </div>
+                    {% endif %}
+
+                    <div class="list-group list-group-flush">
+                        {% for article in category.articles.all|slice:":5" %}
+                        <!-- Show top 5, implying there might be more -->
+                        {% if article.id in allowed_article_ids %}
+                        <div class="help-list-item">
+                            <i class="far fa-file-alt text-muted me-2 small"></i>
+                            <a href="{% url 'help_articles:article_detail' article.pk %}"
+                                class="help-link text-truncate">
+                                {{ article.title }}
+                            </a>
+                            {% if article.audience == 'ADMIN_ONLY' %}
+                            <span class="badge-admin">ADMIN</span>
+                            {% endif %}
+                        </div>
+                        {% endif %}
+                        {% empty %}
+                        <div class="p-3 text-muted text-center small">No articles in this category.</div>
+                        {% endfor %}
+
+                        {% if category.articles.count > 5 %}
+                        <div class="p-2 text-center border-top">
+                            <a href="#" class="small text-decoration-none text-muted">View all {{
+                                category.articles.count }} articles</a>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% empty %}
+        <div class="col-12">
+            <div class="alert alert-info py-4 text-center">
+                <i class="fas fa-info-circle fa-2x mb-3 d-block"></i>
+                No help content currently available.
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

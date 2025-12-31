@@ -1,0 +1,100 @@
+{% extends "base/base_custom.html" %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row mb-4 align-items-center">
+        <div class="col">
+            <h1 class="h3">User Leave Allocations</h1>
+            <p class="text-muted">View and generate annual leave allocations.</p>
+        </div>
+        <div class="col-auto">
+            <form action="{% url 'leaves:generate_allocations' %}" method="post"
+                class="d-flex align-items-center gap-2">
+                {% csrf_token %}
+                <div class="input-group">
+                    <input type="number" name="year" class="form-control" value="{{ current_year }}"
+                        style="width: 100px;">
+                    <button type="submit" class="btn btn-success"
+                        onclick="return confirm('Generate allocations for the selected year?');">
+                        <i class="fas fa-sync-alt"></i> Generate
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Filters -->
+    <div class="card mb-4 shadow-sm">
+        <div class="card-body">
+            <form method="get" class="row g-3">
+                <div class="col-md-3">
+                    <label class="form-label">Year</label>
+                    <input type="number" name="year" class="form-control" value="{{ selected_year }}">
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label">Search User</label>
+                    <input type="text" name="search" class="form-control" placeholder="Name or Email..."
+                        value="{{ request.GET.search|default:'' }}">
+                </div>
+                <div class="col-md-2 align-self-end">
+                    <button type="submit" class="btn btn-primary w-100">Filter</button>
+                </div>
+                {% if request.GET.year or request.GET.search %}
+                <div class="col-md-2 align-self-end">
+                    <a href="{% url 'leaves:admin_allocations' %}" class="btn btn-outline-secondary w-100">Clear</a>
+                </div>
+                {% endif %}
+            </form>
+        </div>
+    </div>
+
+    <!-- Table -->
+    <div class="card shadow-sm">
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover mb-0">
+                    <thead class="bg-light">
+                        <tr>
+                            <th>User</th>
+                            <th>Year</th>
+                            <th>Leave Type</th>
+                            <th>Allocated</th>
+                            <th>Carried Forward</th>
+                            <th>Total Entitlement</th>
+                            <th>Created</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for alloc in allocations %}
+                        <tr>
+                            <td>
+                                <div><strong>{{ alloc.user.get_full_name }}</strong></div>
+                                <small class="text-muted">{{ alloc.user.email }}</small>
+                            </td>
+                            <td>{{ alloc.year }}</td>
+                            <td>{{ alloc.leave_type.name }}</td>
+                            <td>{{ alloc.allocated_days }}</td>
+                            <td>{{ alloc.carried_forward_days }}</td>
+                            <td>
+                                <span class="badge bg-info text-dark">{{ alloc.total_days }} days</span>
+                            </td>
+                            <td>{{ alloc.created_at|date:"M d, Y" }}</td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="7" class="text-center py-4 text-muted">No allocations found. Try adjusting
+                                filters or Generate Allocations.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        {% if is_paginated %}
+        <div class="card-footer">
+            {% include "includes/pagination_final.html" with page_obj=page_obj %}
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

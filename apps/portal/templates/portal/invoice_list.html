@@ -1,0 +1,32 @@
+{% extends "base/base_portal.html" %}
+{% block content %}
+<h2>My Invoices</h2>
+<table>
+    <thead>
+        <tr>
+            <th>Invoice #</th>
+            <th>Date</th>
+            <th>Due Date</th>
+            <th>Amount</th>
+            <th>Balance</th>
+            <th>Status</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for invoice in invoices %}
+        <tr>
+            <td><a href="{% url 'portal:invoice_detail' invoice.pk %}">{{ invoice.invoice_number }}</a></td>
+            <td>{{ invoice.created_at|date:"Y-m-d" }}</td>
+            <td>{{ invoice.due_date|date:"Y-m-d" }}</td>
+            <td>${{ invoice.total }}</td>
+            <td>${{ invoice.balance_due }}</td>
+            <td>{{ invoice.status }}</td>
+        </tr>
+        {% empty %}
+        <tr>
+            <td colspan="6">No invoices.</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock %}

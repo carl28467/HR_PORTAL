@@ -1,0 +1,215 @@
+{% extends "base/base_custom.html" %}
+
+{% block page_title %}Team: {{ team.name }}{% endblock %}
+
+{% block content %}
+<div class="actions" style="margin-bottom: 20px;">
+    {% if can_update %}
+    <a href="{% url 'teams:update' team.pk %}" class="btn btn-secondary">Edit Details</a>
+    {% endif %}
+</div>
+
+<div class="row">
+    <div class="col-md-8">
+        <div class="details-card">
+            <h3>Overview</h3>
+            <p><strong>Name:</strong> {{ team.name }}</p>
+            <p><strong>Description:</strong> {{ team.description }}</p>
+            <p><strong>Created By:</strong> {{ team.created_by.get_full_name|default:team.created_by.email }}</p>
+        </div>
+
+        <hr>
+
+        <h3>Active Projects & Progress</h3>
+        <div class="list-group">
+            {% for project in team_projects %}
+            <div class="list-group-item">
+                <div class="d-flex w-100 justify-content-between">
+                    <h5 class="mb-1">
+                        <a href="{% url 'projects:detail' project.id %}">{{ project.name }}</a>
+                    </h5>
+                    <small>{{ project.get_status_display }}</small>
+                </div>
+                <p class="mb-1">Client: {{ project.client.name }}</p>
+                <div class="progress" style="height: 20px;">
+                    <div class="progress-bar {% if project.progress >= 100 %}bg-success{% else %}bg-info{% endif %}"
+                        role="progressbar" style="width: {{ project.progress }}%;"
+                        aria-valuenow="{{ project.progress }}" aria-valuemin="0" aria-valuemax="100">
+                        {{ project.progress }}%
+                    </div>
+                </div>
+            </div>
+            {% empty %}
+            <div class="list-group-item">No projects linked to this team.</div>
+            {% endfor %}
+        </div>
+
+        <hr>
+
+        <h3>Tasks</h3>
+        <div class="mb-3">
+            <a href="{% url 'projects:task_create' %}" class="btn btn-sm btn-primary">Create Task</a>
+        </div>
+
+        {% if tasks %}
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th>Title</th>
+                        <th>Project</th>
+                        <th>Assignee</th>
+                        <th>Status</th>
+                        <th>Priority</th>
+                        <th>Deadline</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for task in tasks %}
+                    <tr>
+                        <td><a href="{% url 'projects:task_detail' task.pk %}">{{ task.title }}</a></td>
+                        <td>{{ task.project.name }}</td>
+                        <td>
+                            {% if task.assigned_to %}
+                            {{ task.assigned_to.get_full_name|default:task.assigned_to.username }}
+                            {% else %}
+                            <span class="text-muted">Unassigned</span>
+                            {% endif %}
+                        </td>
+                        <td><span class="badge bg-secondary">{{ task.get_status_display }}</span></td>
+                        <td>
+                            {% if task.priority == 'high' %}
+                            <span class="badge bg-danger">High</span>
+                            {% elif task.priority == 'medium' %}
+                            <span class="badge bg-warning text-dark">Medium</span>
+                            {% else %}
+                            <span class="badge bg-success">Low</span>
+                            {% endif %}
+                        </td>
+                        <td>{{ task.deadline|date:"M d, Y"|default:"-" }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <p>No tasks found for this team's projects.</p>
+        {% endif %}
+
+        <hr class="my-4">
+
+        <h3>Members</h3>
+        <div class="row">
+            {% for member in members %}
+            <div class="col-md-6 mb-3">
+                <div class="card p-3">
+                    <div class="d-flex align-items-center">
+                        {% if member.user.avatar %}
+                        <img src="{{ member.user.avatar.url }}" class="rounded-circle me-3" width="40" height="40">
+                        {% else %}
+                        <div class="rounded-circle bg-secondary text-white d-flex align-items-center justify-content-center me-3"
+                            style="width: 40px; height: 40px;">
+                            {{ member.user.first_name|first }}{{ member.user.last_name|first }}
+                        </div>
+                        {% endif %}
+                        <div>
+                            <strong>{{ member.user.get_full_name|default:member.user.email }}</strong><br>
+                            <span
+                                class="badge {% if member.role == 'LEAD' %}bg-primary{% else %}bg-secondary{% endif %}">{{
+                                member.get_role_display }}</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% empty %}
+            <p>No members assigned.</p>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- Chat Column -->
+    <div class="col-md-4">
+        <div class="card">
+            <h4 class="card-header">Team Chat</h4>
+            <div class="card-body">
+                <div id="chat-messages"
+                    style="height: 300px; overflow-y: auto; border: 1px solid #ddd; padding: 10px; margin-bottom: 10px;">
+                    <div style="text-align: center; color: #999;">Loading...</div>
+                </div>
+                <div class="input-group">
+                    <input type="text" id="chat-input" class="form-control mentionable" placeholder="Type a message...">
+                    <button class="btn btn-primary" id="chat-send" onclick="sendMessage()">Send</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    const teamId = "{{ team.id }}";
+    const apiUrl = "/team-chat/api/" + teamId + "/";
+
+    function loadMessages() {
+        fetch(apiUrl)
+            .then(response => {
+                if (!response.ok) throw new Error("Forbidden");
+                return response.json();
+            })
+            .then(data => {
+                const container = document.getElementById('chat-messages');
+                container.innerHTML = "";
+                if (data.messages && data.messages.length > 0) {
+                    data.messages.reverse().forEach(msg => {
+                        const div = document.createElement('div');
+                        div.style.marginBottom = "8px";
+                        div.innerHTML = `<strong>${msg.sender}</strong> <small style="color:#999">${msg.created_at}</small><br>${msg.message}`;
+                        container.appendChild(div);
+                    });
+                    container.scrollTop = container.scrollHeight;
+                } else {
+                    container.innerHTML = "<div style='color:#999; text-align:center;'>No messages yet.</div>";
+                }
+            })
+            .catch(err => {
+                console.error(err);
+                document.getElementById('chat-messages').innerHTML = "<div style='color:red;'>Unable to load chat: " + err.message + "</div>";
+            });
+    }
+
+    function sendMessage() {
+        const input = document.getElementById('chat-input');
+        const message = input.value.trim();
+        if (!message) return;
+
+        fetch(apiUrl, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/x-www-form-urlencoded',
+                'X-CSRFToken': '{{ csrf_token }}'
+            },
+            body: 'message=' + encodeURIComponent(message)
+        })
+            .then(response => response.json())
+            .then(data => {
+                if (data.status === 'success') {
+                    input.value = "";
+                    loadMessages();
+                } else {
+                    alert("Error sending: " + (data.error || "Unknown"));
+                }
+            });
+    }
+
+    // Load initially and poll every 5 seconds
+    loadMessages();
+    setInterval(loadMessages, 5000);
+
+    // Enter key to send
+    document.getElementById('chat-input').addEventListener("keyup", function (event) {
+        if (event.key === "Enter") {
+            sendMessage();
+        }
+    });
+
+</script>
+{% endblock %}

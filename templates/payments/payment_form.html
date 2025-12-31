@@ -1,0 +1,75 @@
+{% extends "base/base_custom.html" %}
+
+{% block page_title %}Record Payment{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8 col-lg-6">
+        {% if not invoice %}
+        <div class="alert alert-danger" role="alert">
+            <i class="fas fa-exclamation-circle me-2"></i>Invoice not found or access denied.
+        </div>
+        <div class="text-center">
+            <a href="{% url 'invoices:list' %}" class="btn btn-secondary">Back to Invoices</a>
+        </div>
+        {% else %}
+        <div class="card shadow-sm border-0 rounded-3">
+            <div class="card-header bg-white py-3 border-bottom-0">
+                <h5 class="mb-0 fw-bold text-dark">
+                    <i class="fas fa-cash-register me-2 text-primary"></i>Record Payment
+                </h5>
+            </div>
+
+            <div class="card-body p-4 pt-0">
+                <div class="alert alert-light border mb-4">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <span class="text-secondary small fw-bold text-uppercase">Invoice</span>
+                        <span class="fw-bold text-dark">{{ invoice.invoice_number }}</span>
+                    </div>
+                    <div class="d-flex justify-content-between align-items-center mb-0">
+                        <span class="text-secondary small fw-bold text-uppercase">Balance Due</span>
+                        <span class="fw-bold text-danger">${{ invoice.balance_due }}</span>
+                    </div>
+                </div>
+
+                <form method="post">
+                    {% csrf_token %}
+
+                    <div class="mb-3">
+                        <label for="id_amount" class="form-label text-secondary small fw-bold text-uppercase">Payment
+                            Amount ($)</label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-light border-end-0">$</span>
+                            <input type="number" name="amount" id="id_amount" step="0.01"
+                                value="{{ invoice.balance_due }}" class="form-control border-start-0 ps-1" required>
+                        </div>
+                        <div class="form-text">Enter the full amount received.</div>
+                    </div>
+
+                    <div class="mb-4">
+                        <label for="id_method" class="form-label text-secondary small fw-bold text-uppercase">Payment
+                            Method</label>
+                        <select name="method" id="id_method" class="form-select">
+                            <option value="manual">Manual / Bank Transfer</option>
+                            <option value="cash">Cash</option>
+                            <option value="check">Check</option>
+                            <option value="credit_card">Credit Card (External)</option>
+                        </select>
+                    </div>
+
+                    <div class="d-grid gap-2">
+                        <button type="submit" class="btn btn-success py-2 fw-semibold">
+                            <i class="fas fa-check me-2"></i>Record Payment
+                        </button>
+                        <a href="{% url 'invoices:detail' invoice.pk %}"
+                            class="btn btn-outline-secondary py-2 border-0">
+                            Cancel
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

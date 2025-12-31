@@ -1,0 +1,11 @@
+{% extends "emails/base_email.html" %}
+
+{% block content %}
+<h3>Invoice Issued: {{ invoice.invoice_number }}</h3>
+<p>Hello {{ recipient.first_name }},</p>
+<p>An invoice <strong>{{ invoice.invoice_number }}</strong> has been issued for project <strong>{{ invoice.project.name
+                }}</strong>.</p>
+<p><strong>Amount Due:</strong> {{ invoice.total }}</p>
+<p><strong>Due Date:</strong> {{ invoice.due_date }}</p>
+<p>You can view and download the invoice from the portal.</p>
+{% endblock %}

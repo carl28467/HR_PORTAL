@@ -1,0 +1,110 @@
+{% extends "base/base_custom.html" %}
+
+{% block page_title %}Employee Management{% endblock %}
+
+{% block content %}
+<div class="card shadow-sm border-0 rounded-3">
+    <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center border-bottom-0">
+        <h5 class="mb-0 fw-bold text-dark">
+            <i class="fas fa-users me-2 text-primary"></i>Internal Employees
+        </h5>
+        {% if can_create_user %}
+        <a href="{% url 'accounts:employee_create' %}" class="btn btn-primary btn-sm rounded-pill px-3">
+            <i class="fas fa-plus me-1"></i> Add Employee
+        </a>
+        {% endif %}
+    </div>
+
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0 text-nowrap">
+                <thead class="bg-light text-secondary small text-uppercase">
+                    <tr>
+                        <th class="ps-4" style="font-weight: 600;">Name</th>
+                        <th style="font-weight: 600;">Email</th>
+                        <th style="font-weight: 600;">Role</th>
+                        <th style="font-weight: 600;">Team(s)</th>
+                        <th style="font-weight: 600;">Status</th>
+                        <th class="text-end pe-4" style="font-weight: 600;">Actions</th>
+                    </tr>
+                </thead>
+                <tbody class="border-top-0">
+                    {% for employee in employees %}
+                    <tr>
+                        <td class="ps-4">
+                            <div class="d-flex align-items-center">
+                                {% if employee.avatar %}
+                                <img src="{{ employee.avatar.url }}" alt="Avatar" class="rounded-circle shadow-sm me-3"
+                                    style="width: 40px; height: 40px; object-fit: cover;">
+                                {% else %}
+                                <div class="rounded-circle bg-light d-flex align-items-center justify-content-center border shadow-sm me-3"
+                                    style="width: 40px; height: 40px; font-weight: 600; color: #6c757d;">
+                                    {{ employee.first_name|first|default:employee.email|first|upper }}
+                                </div>
+                                {% endif %}
+                                <div>
+                                    <a href="{% url 'accounts:employee_detail' employee.pk %}"
+                                        class="text-decoration-none text-dark fw-bold mb-0 d-block">
+                                        {% if employee.first_name or employee.last_name %}
+                                        {{ employee.first_name }} {{ employee.last_name }}
+                                        {% else %}
+                                        {{ employee.email }}
+                                        {% endif %}
+                                    </a>
+                                </div>
+                            </div>
+                        </td>
+                        <td class="text-muted">{{ employee.email }}</td>
+                        <td>
+                            {% for role in employee.roles.all %}
+                            <span
+                                class="badge bg-secondary-subtle text-secondary border border-secondary-subtle rounded-pill fw-normal">
+                                {{ role.name }}
+                            </span>
+                            {% empty %}
+                            <span class="text-muted small">-</span>
+                            {% endfor %}
+                        </td>
+                        <td>
+                            {% for tm in employee.team_memberships.all %}
+                            <span
+                                class="badge bg-info-subtle text-info border border-info-subtle rounded-pill fw-normal">
+                                {{ tm.team.name }}
+                            </span>
+                            {% empty %}
+                            <span class="text-muted small">-</span>
+                            {% endfor %}
+                        </td>
+                        <td>
+                            {% if employee.is_active %}
+                            <span
+                                class="badge bg-success-subtle text-success border border-success-subtle rounded-pill">
+                                <i class="fas fa-check-circle me-1"></i>Active
+                            </span>
+                            {% else %}
+                            <span class="badge bg-danger-subtle text-danger border border-danger-subtle rounded-pill">
+                                <i class="fas fa-times-circle me-1"></i>Inactive
+                            </span>
+                            {% endif %}
+                        </td>
+                        <td class="text-end pe-4">
+                            <a href="{% url 'accounts:employee_update' employee.pk %}"
+                                class="btn btn-outline-secondary btn-sm rounded-pill" title="Edit">
+                                <i class="fas fa-pen small"></i>
+                            </a>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="6" class="text-center py-5 text-muted">
+                            <i class="fas fa-user-slash fa-2x mb-3 text-secondary opacity-50"></i>
+                            <p class="mb-0">No employees found.</p>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

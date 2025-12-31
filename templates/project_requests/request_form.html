@@ -1,0 +1,47 @@
+{% extends 'base/base_portal.html' %}
+{% load crispy_forms_tags %}
+
+{% block title %}New Project Request - HR Portal{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-8 col-xl-7">
+        <div class="card shadow-sm border-0">
+            <div class="card-header bg-white border-bottom-0 pt-4 pb-0 px-4">
+                <div class="d-flex justify-content-between align-items-center">
+                    <h2 class="h4 mb-0 fw-bold text-primary">New Project Request</h2>
+                    <a href="{% url 'requests:list' %}" class="btn-close" aria-label="Close"></a>
+                </div>
+                <p class="text-muted small mt-2">Submit a new project proposal for review. Our team will analyze your
+                    request and get back to you shortly.</p>
+            </div>
+
+            <div class="card-body p-4">
+                <form method="post">
+                    {% csrf_token %}
+
+                    <div class="mb-4">
+                        {{ form|crispy }}
+                    </div>
+
+                    <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                        <a href="{% url 'requests:list' %}" class="btn btn-outline-secondary px-4">Cancel</a>
+                        <button type="submit" class="btn btn-primary px-4">
+                            <i class="fas fa-paper-plane me-2"></i>Submit Request
+                        </button>
+                    </div>
+                </form>
+            </div>
+            <div class="card-footer bg-light px-4 py-3 border-top-0">
+                <div class="d-flex align-items-start">
+                    <i class="fas fa-info-circle text-info mt-1 me-2"></i>
+                    <small class="text-muted">
+                        <strong>Important:</strong> Please provide as much detail as possible. Once submitted, the
+                        request will be locked for editing while under review.
+                    </small>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

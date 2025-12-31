@@ -1,0 +1,133 @@
+{% extends 'base/base_custom.html' %}
+
+{% block title %}{{ article.title }} - Help Center{% endblock %}
+{% block page_title %}{{ article.title }}{% endblock %}
+
+{% block content %}
+<style>
+    .doc-container {
+        max-width: 1000px;
+        background: #fff;
+        border-radius: 8px;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+        padding: 3rem;
+    }
+
+    .doc-header {
+        border-bottom: 1px solid #eee;
+        padding-bottom: 1.5rem;
+        margin-bottom: 2rem;
+    }
+
+    .doc-title {
+        font-size: 2rem;
+        font-weight: 700;
+        color: #212529;
+        margin-bottom: 0.5rem;
+    }
+
+    .doc-meta {
+        color: #6c757d;
+        font-size: 0.875rem;
+        display: flex;
+        align-items: center;
+        gap: 1.5rem;
+    }
+
+    .doc-content {
+        line-height: 1.7;
+        font-size: 1.05rem;
+        color: #333;
+    }
+
+    .doc-content h2 {
+        font-size: 1.5rem;
+        margin-top: 2rem;
+        margin-bottom: 1rem;
+        border-bottom: 1px solid #f0f0f0;
+        padding-bottom: 0.5rem;
+        color: #444;
+    }
+
+    .doc-content h3 {
+        font-size: 1.25rem;
+        margin-top: 1.5rem;
+        margin-bottom: 0.75rem;
+        color: #555;
+    }
+
+    .doc-content code {
+        background-color: #f8f9fa;
+        color: #e83e8c;
+        padding: 0.2rem 0.4rem;
+        border-radius: 4px;
+        font-size: 90%;
+    }
+
+    .admin-notice {
+        background-color: #fff3cd;
+        border: 1px solid #ffeeba;
+        color: #856404;
+        padding: 1rem;
+        border-radius: 6px;
+        margin-bottom: 2rem;
+        display: flex;
+        align-items: flex-start;
+    }
+</style>
+
+<div class="container-fluid px-0">
+    <div class="mb-3">
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="{% url 'help_articles:home' %}">Help Center</a></li>
+                <li class="breadcrumb-item"><a href="#">{{ article.category.name }}</a></li>
+                <li class="breadcrumb-item active" aria-current="page">{{ article.title }}</li>
+            </ol>
+        </nav>
+    </div>
+
+    <div class="doc-container">
+        <!-- Admin visibility notice -->
+        {% if article.audience == 'ADMIN_ONLY' %}
+        <div class="admin-notice">
+            <i class="fas fa-lock me-3 mt-1"></i>
+            <div>
+                <strong>Confidential: Admin Only</strong>
+                <div class="small">This document is visible only to administrators.</div>
+            </div>
+        </div>
+        {% endif %}
+
+        <div class="doc-header">
+            <h1 class="doc-title">{{ article.title }}</h1>
+            <div class="doc-meta">
+                <span>
+                    <i class="far fa-calendar me-1"></i> Updated {{ article.updated_at|date:"F j, Y" }}
+                </span>
+                <span>
+                    <i class="far fa-folder me-1"></i> {{ article.category.name }}
+                </span>
+            </div>
+        </div>
+
+        <div class="doc-content">
+            {% if article.image %}
+            <div class="mb-4 text-center">
+                <img src="{{ article.image.url }}" class="img-fluid rounded border shadow-sm" alt="{{ article.title }}">
+            </div>
+            {% endif %}
+            {{ article.content|linebreaks }}
+        </div>
+
+        <div class="mt-5 pt-4 border-top text-muted small d-flex justify-content-between">
+            <div>
+                Help Article ID: #{{ article.id }}
+            </div>
+            <div>
+                <i class="fas fa-question-circle me-1"></i> Need more help? Contact <a href="#">HR Support</a>.
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

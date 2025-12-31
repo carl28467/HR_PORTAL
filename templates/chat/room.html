@@ -1,0 +1,243 @@
+{% extends base_template %}
+
+{% block title %}Chat - {{ project.name|default:client.name }}{% endblock %}
+
+{% block content %}
+<style>
+    .chat-card {
+        border-radius: 12px;
+        border: none;
+        overflow: hidden;
+    }
+
+    .chat-header {
+        background-color: #fff;
+        border-bottom: 1px solid #f0f0f0;
+        padding: 15px 20px;
+    }
+
+    .chat-container {
+        height: 650px;
+        display: flex;
+        flex-direction: column;
+        background-color: #f5f7fb;
+    }
+
+    .chat-messages {
+        flex-grow: 1;
+        overflow-y: auto;
+        padding: 20px;
+        display: flex;
+        flex-direction: column;
+        gap: 15px;
+    }
+
+    .message-wrapper {
+        display: flex;
+        flex-direction: column;
+        max-width: 75%;
+    }
+
+    .message-sent {
+        align-self: flex-end;
+        align-items: flex-end;
+    }
+
+    .message-received {
+        align-self: flex-start;
+        align-items: flex-start;
+    }
+
+    .message-bubble {
+        padding: 12px 18px;
+        border-radius: 18px;
+        position: relative;
+        font-size: 0.95rem;
+        line-height: 1.5;
+        box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+    }
+
+    .message-sent .message-bubble {
+        background-color: #4e73df;
+        color: white;
+        border-bottom-right-radius: 4px;
+    }
+
+    .message-received .message-bubble {
+        background-color: white;
+        color: #333;
+        border-bottom-left-radius: 4px;
+    }
+
+    .message-meta {
+        font-size: 0.75rem;
+        color: #888;
+        margin-bottom: 4px;
+        padding: 0 4px;
+    }
+
+    .attachment-link {
+        display: inline-flex;
+        align-items: center;
+        margin-top: 8px;
+        padding: 6px 12px;
+        background: rgba(255, 255, 255, 0.1);
+        border-radius: 8px;
+        font-size: 0.85rem;
+        text-decoration: none;
+        color: inherit;
+    }
+
+    .message-received .attachment-link {
+        background: #f8f9fa;
+    }
+
+    .chat-input-area {
+        padding: 20px;
+        background-color: white;
+        border-top: 1px solid #f0f0f0;
+    }
+
+    .chat-input-area textarea {
+        border-radius: 20px;
+        padding: 10px 15px;
+        resize: none;
+        border: 1px solid #e3e6f0;
+    }
+
+    .chat-input-area textarea:focus {
+        box-shadow: none;
+        border-color: #4e73df;
+    }
+
+    .btn-send {
+        border-radius: 50%;
+        width: 45px;
+        height: 45px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-left: 10px;
+    }
+</style>
+
+<div class="row">
+    <div class="col-lg-9 mx-auto">
+        <div class="card chat-card shadow-lg">
+            <div class="chat-header d-flex justify-content-between align-items-center">
+                <div class="d-flex align-items-center">
+                    <div class="bg-primary text-white rounded-circle d-flex align-items-center justify-content-center me-3"
+                        style="width: 40px; height: 40px;">
+                        <i class="fas fa-comments"></i>
+                    </div>
+                    <div>
+                        <h5 class="mb-0 fw-bold text-dark">{{ project.name|default:client.name }}</h5>
+                        <small class="text-muted">Chat Room</small>
+                    </div>
+                </div>
+                <div>
+                    {% if project %}
+                    {% if base_template == 'base.html' %}
+                    <a href="{% url 'projects:detail' project.pk %}"
+                        class="btn btn-sm btn-outline-primary rounded-pill px-3">
+                        <i class="fas fa-arrow-left me-1"></i> Back to Project
+                    </a>
+                    {% else %}
+                    <a href="{% url 'portal:project_detail' project.pk %}"
+                        class="btn btn-sm btn-outline-primary rounded-pill px-3">
+                        <i class="fas fa-arrow-left me-1"></i> Back to Project
+                    </a>
+                    {% endif %}
+                    {% elif client %}
+                    {% if base_template == 'base/base_portal.html' %}
+                    <a href="{% url 'portal:dashboard' %}" class="btn btn-sm btn-outline-primary rounded-pill px-3">
+                        <i class="fas fa-arrow-left me-1"></i> Back to Dashboard
+                    </a>
+                    {% else %}
+                    <a href="{% url 'clients:detail' client.pk %}"
+                        class="btn btn-sm btn-outline-primary rounded-pill px-3">
+                        <i class="fas fa-arrow-left me-1"></i> Back to Client
+                    </a>
+                    {% endif %}
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="chat-container">
+                <div id="chat-messages" class="chat-messages">
+                    {% for msg in messages %}
+                    <div
+                        class="message-wrapper {% if msg.sender == user %}message-sent{% else %}message-received{% endif %}">
+                        <div class="message-meta">
+                            {{ msg.sender.get_full_name|default:msg.sender.email }} • {{ msg.created_at|date:"H:i" }}
+                        </div>
+                        <div class="message-bubble">
+                            {{ msg.content|linebreaksbr }}
+                            {% if msg.attachment %}
+                            <a href="{{ msg.attachment.url }}" class="attachment-link" target="_blank">
+                                <i class="fas fa-paperclip me-2"></i> Attachment
+                            </a>
+                            {% endif %}
+                        </div>
+                    </div>
+                    {% empty %}
+                    <div class="text-center my-auto">
+                        <div class="text-muted mb-3">
+                            <i class="fas fa-comment-dots fa-3x text-gray-300"></i>
+                        </div>
+                        <p class="text-muted">No messages yet. Start the conversation!</p>
+                    </div>
+                    {% endfor %}
+                </div>
+
+                <div class="chat-input-area">
+                    <form method="post" enctype="multipart/form-data" class="d-flex align-items-end">
+                        {% csrf_token %}
+                        <button class="btn btn-light text-secondary rounded-circle me-2" type="button"
+                            onclick="document.getElementById('file-input').click()" style="width: 40px; height: 40px;">
+                            <i class="fas fa-paperclip"></i>
+                        </button>
+                        <input type="file" name="attachment" id="file-input" class="d-none">
+
+                        <textarea class="form-control" name="content" rows="1"
+                            placeholder="Type a message..."></textarea>
+
+                        <button class="btn btn-primary btn-send" type="submit">
+                            <i class="fas fa-paper-plane"></i>
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+</div>
+</div>
+</div>
+
+<script>
+    // Scroll to bottom
+    const container = document.getElementById('chat-messages');
+    container.scrollTop = container.scrollHeight;
+
+    // Auto-expand textarea
+    const textarea = document.querySelector('textarea[name="content"]');
+    textarea.addEventListener('input', function () {
+        this.style.height = 'auto';
+        this.style.height = (this.scrollHeight) + 'px';
+        if (this.value === '') {
+            this.style.height = '';
+        }
+    });
+
+    // File input feedback
+    document.getElementById('file-input').addEventListener('change', function () {
+        if (this.files.length > 0) {
+            const btn = this.previousElementSibling;
+            btn.classList.remove('btn-light', 'text-secondary');
+            btn.classList.add('btn-success', 'text-white');
+            btn.title = this.files[0].name;
+        }
+    });
+</script>
+{% endblock %}

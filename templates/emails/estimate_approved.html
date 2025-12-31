@@ -1,0 +1,10 @@
+{% extends "emails/base_email.html" %}
+
+{% block content %}
+<h3>Estimate Approved: {{ estimate.estimate_number }}</h3>
+<p>Hello {{ recipient.first_name }},</p>
+<p>The estimate <strong>{{ estimate.estimate_number }}</strong> regarding project <strong>{{ estimate.project.name
+                }}</strong> has been approved.</p>
+<p><strong>Total Amount:</strong> {{ estimate.total }}</p>
+<p>Work can now proceed as planned.</p>
+{% endblock %}

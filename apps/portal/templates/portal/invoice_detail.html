@@ -1,0 +1,154 @@
+{% extends "base/base_portal.html" %}
+{% load static %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-12 d-flex justify-content-between align-items-center">
+        <div>
+            <a href="{% url 'portal:dashboard' %}" class="text-decoration-none text-muted mb-2 d-inline-block">
+                <i class="fas fa-arrow-left me-1"></i> Back to Dashboard
+            </a>
+            <h2 class="fw-bold mb-0">Invoice {{ invoice.invoice_number }}</h2>
+        </div>
+        <div class="d-flex align-items-center gap-2">
+            {% if invoice.status == 'paid' %}
+            <span class="badge bg-success fs-6 rounded-pill px-3 py-2">Paid</span>
+            {% elif invoice.status == 'void' %}
+            <span class="badge bg-secondary fs-6 rounded-pill px-3 py-2">Void</span>
+            {% elif invoice.status == 'overdue' %}
+            <span class="badge bg-danger fs-6 rounded-pill px-3 py-2">Overdue</span>
+            {% else %}
+            <span class="badge bg-warning text-dark fs-6 rounded-pill px-3 py-2">{{ invoice.get_status_display }}</span>
+            {% endif %}
+
+            <!-- Placeholder for PDF download if available -->
+            <!-- <a href="#" class="btn btn-outline-secondary"><i class="fas fa-download me-2"></i>Download PDF</a> -->
+        </div>
+    </div>
+</div>
+
+<div class="row g-4 mb-4">
+    <!-- Invoice Details -->
+    <div class="col-md-8">
+        <div class="card h-100 p-4">
+            <h5 class="card-title text-muted mb-4 text-uppercase fw-bold fs-6 tracking-wide">Invoice Details</h5>
+            <div class="row">
+                <div class="col-sm-6 mb-3 mb-sm-0">
+                    <p class="mb-1 text-muted small">Bill To:</p>
+                    <h5 class="fw-bold">{{ invoice.client.name }}</h5>
+                    {% if invoice.client.address %}
+                    <p class="text-muted mb-0">{{ invoice.client.address|linebreaksbr }}</p>
+                    {% endif %}
+                </div>
+                <div class="col-sm-6 text-sm-end">
+                    <div class="mb-3">
+                        <p class="mb-1 text-muted small">Issue Date</p>
+                        <p class="fw-semi-bold">{{ invoice.created_at|date:"M d, Y" }}</p>
+                    </div>
+                    <div>
+                        <p class="mb-1 text-muted small">Due Date</p>
+                        {% if invoice.due_date %}
+                        <p class="fw-semi-bold">{{ invoice.due_date|date:"M d, Y" }}</p>
+                        {% else %}
+                        <p class="text-muted">On Receipt</p>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Summary Card -->
+    <div class="col-md-4">
+        <div class="card h-100 bg-light border-0">
+            <div class="card-body p-4 d-flex flex-column justify-content-center text-center">
+                <p class="text-muted mb-1 text-uppercase small fw-bold">Balance Due</p>
+                <h1 class="display-5 fw-bold text-primary mb-0">${{ invoice.balance_due }}</h1>
+                {% if invoice.status == 'paid' %}
+                <p class="text-success mt-2 mb-0"><i class="fas fa-check-circle me-1"></i> Paid in Full</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Line Items -->
+<div class="card mb-4 overflow-hidden">
+    <div class="table-responsive">
+        <table class="table table-borderless table-striped mb-0 align-middle">
+            <thead class="bg-light text-muted small text-uppercase">
+                <tr>
+                    <th class="py-3 ps-4" style="width: 50%;">Description</th>
+                    <th class="py-3 text-center" style="width: 15%;">Qty</th>
+                    <th class="py-3 text-end" style="width: 15%;">Price</th>
+                    <th class="py-3 text-end pe-4" style="width: 20%;">Total</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in invoice.line_items.all %}
+                <tr>
+                    <td class="ps-4 py-3 fw-medium">{{ item.description }}</td>
+                    <td class="text-center py-3 text-muted">{{ item.quantity }}</td>
+                    <td class="text-end py-3 text-muted">${{ item.unit_price }}</td>
+                    <td class="text-end pe-4 py-3 fw-bold">${{ item.line_total }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Totals Footer -->
+    <div class="card-footer bg-white p-4">
+        <div class="row justify-content-end">
+            <div class="col-md-5 col-lg-4">
+                <div class="d-flex justify-content-between mb-2">
+                    <span class="text-muted">Subtotal:</span>
+                    <span class="fw-bold">${{ invoice.subtotal }}</span>
+                </div>
+                <!-- Assuming tax is simple value for now, fix if object -->
+                <div class="d-flex justify-content-between mb-2">
+                    <span class="text-muted">Tax:</span>
+                    <span>${{ invoice.tax_total }}</span>
+                </div>
+                <hr>
+                <div class="d-flex justify-content-between align-items-center">
+                    <span class="fs-5 fw-bold">Total:</span>
+                    <span class="fs-4 fw-bold text-primary">${{ invoice.total }}</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Payments Section -->
+{% if payments %}
+<div class="card border-0 bg-transparent">
+    <h5 class="mb-3 ps-1">Payment History</h5>
+    <div class="card">
+        <div class="table-responsive">
+            <table class="table table-hover mb-0">
+                <thead class="bg-light">
+                    <tr>
+                        <th class="ps-4">Date</th>
+                        <th>Method</th>
+                        <th class="text-end pe-4">Amount</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for payment in payments %}
+                    <tr>
+                        <td class="ps-4">{{ payment.received_at|date:"M d, Y" }}</td>
+                        <td>
+                            <span class="badge bg-light text-dark border">{{ payment.method }}</span>
+                        </td>
+                        <td class="text-end pe-4 text-success fw-bold">-${{ payment.amount }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+{% endblock %}

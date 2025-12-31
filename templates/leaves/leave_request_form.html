@@ -1,0 +1,50 @@
+{% extends 'base/base_custom.html' %}
+
+{% block page_title %}New Leave Request{% endblock %}
+
+{% block content %}
+<div class="card" style="max-width: 600px; margin: 0 auto; padding: 20px; border: 1px solid #ddd; background: #fff;">
+    <form method="post">
+        {% csrf_token %}
+
+        {% if form.non_field_errors %}
+        <div class="alert alert-danger" style="color: red; margin-bottom: 15px;">
+            {{ form.non_field_errors }}
+        </div>
+        {% endif %}
+
+        <div style="margin-bottom: 15px;">
+            <label for="{{ form.leave_type.id_for_label }}" style="display: block; margin-bottom: 5px;">Leave
+                Type</label>
+            {{ form.leave_type }}
+            {{ form.leave_type.errors }}
+        </div>
+
+        <div style="display: flex; gap: 15px; margin-bottom: 15px;">
+            <div style="flex: 1;">
+                <label for="{{ form.start_date.id_for_label }}" style="display: block; margin-bottom: 5px;">Start
+                    Date</label>
+                {{ form.start_date }}
+                {{ form.start_date.errors }}
+            </div>
+            <div style="flex: 1;">
+                <label for="{{ form.end_date.id_for_label }}" style="display: block; margin-bottom: 5px;">End
+                    Date</label>
+                {{ form.end_date }}
+                {{ form.end_date.errors }}
+            </div>
+        </div>
+
+        <div style="margin-bottom: 15px;">
+            <label for="{{ form.reason.id_for_label }}" style="display: block; margin-bottom: 5px;">Reason</label>
+            {{ form.reason }}
+            {{ form.reason.errors }}
+        </div>
+
+        <div style="text-align: right;">
+            <a href="{% url 'leaves:my_list' %}" class="btn btn-secondary">Cancel</a>
+            <button type="submit" class="btn btn-success">Submit Request</button>
+        </div>
+    </form>
+</div>
+{% endblock %}

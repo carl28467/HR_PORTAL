@@ -1,0 +1,85 @@
+{% extends 'base/base_custom.html' %}
+
+{% block title %}Announcements{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h5 class="mb-0">Announcements</h5>
+        {% if perms.announcements.create_announcement %}
+        <a href="{% url 'announcements:create' %}" class="btn btn-primary">
+            <i class="fas fa-plus"></i> New Announcement
+        </a>
+        {% endif %}
+    </div>
+
+    <div class="card shadow-sm">
+        <div class="card-body p-0">
+            <table class="table table-hover mb-0">
+                <thead class="bg-light">
+                    <tr>
+                        <th class="ps-4">Title</th>
+                        <th style="width: 40%">Message</th>
+                        {% if perms.announcements.change_announcement %}
+                        <th>Audience</th>
+                        {% endif %}
+                        <th>Date</th>
+                        {% if perms.announcements.change_announcement or perms.announcements.delete_announcement %}
+                        <th>Status</th>
+                        <th>Created By</th>
+                        <th class="text-end pe-4">Actions</th>
+                        {% endif %}
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for announcement in announcements %}
+                    <tr>
+                        <td class="ps-4 fw-medium">
+                            <a href="{% url 'announcements:detail' announcement.pk %}"
+                                class="text-decoration-none text-dark">
+                                {{ announcement.title }}
+                            </a>
+                        </td>
+                        <td class="text-muted small">
+                            {{ announcement.message|striptags|truncatewords:20 }}
+                        </td>
+                        {% if perms.announcements.change_announcement %}
+                        <td>
+                            <span class="badge bg-secondary">{{ announcement.get_audience_display }}</span>
+                        </td>
+                        {% endif %}
+                        <td>{{ announcement.published_at|date:"M d, Y"|default:"-" }}</td>
+                        {% if perms.announcements.change_announcement or perms.announcements.delete_announcement %}
+                        <td>
+                            {% if announcement.status == 'DRAFT' %}
+                            <span class="badge bg-warning text-dark">Draft</span>
+                            {% else %}
+                            <span class="badge bg-success">Published</span>
+                            {% endif %}
+                        </td>
+                        <td>{{ announcement.created_by.get_full_name|default:announcement.created_by.email }}</td>
+                        <td class="text-end pe-4">
+                            {% if announcement.status == 'DRAFT' %}
+                            <form action="{% url 'announcements:publish' announcement.pk %}" method="post"
+                                class="d-inline">
+                                {% csrf_token %}
+                                <button type="submit" class="btn btn-sm btn-success"
+                                    onclick="return confirm('Are you sure you want to publish this announcement?')">
+                                    Publish
+                                </button>
+                            </form>
+                            {% endif %}
+                        </td>
+                        {% endif %}
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="6" class="text-center py-4 text-muted">No announcements found.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

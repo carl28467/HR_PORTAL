@@ -1,0 +1,56 @@
+{% extends "base/base_custom.html" %}
+
+{% block page_title %}New Estimate{% endblock %}
+
+{% block content %}
+<form method="post">
+    {% csrf_token %}
+
+    <div style="margin-bottom: 15px;">
+        <label>Client:</label>
+        <select name="client" required>
+            <option value="">Select Client</option>
+            {% for client in clients %}
+            <option value="{{ client.pk }}">{{ client.name }}</option>
+            {% endfor %}
+        </select>
+    </div>
+
+    <div style="margin-bottom: 15px;">
+        <label>Project:</label>
+        <select name="project">
+            <option value="">Select Project (Optional)</option>
+            {% for project in projects %}
+            <option value="{{ project.pk }}">{{ project.client.name }} - {{ project.name }}</option>
+            {% endfor %}
+        </select>
+    </div>
+
+    <div style="margin-bottom: 15px;">
+        <label>Estimate Number:</label>
+        <input type="text" name="estimate_number" placeholder="EST-001" required>
+    </div>
+
+    <div style="margin-bottom: 15px;">
+        <label>Valid Until:</label>
+        <input type="date" name="valid_until">
+    </div>
+
+    <h3>Line Items</h3>
+    <p>Enter up to 5 items.</p>
+    {% for i in "12345"|make_list %}
+    <div style="border: 1px solid #ddd; padding: 10px; margin-bottom: 10px;">
+        <input type="text" name="item_description_{{ i }}" placeholder="Description">
+        <input type="number" name="item_quantity_{{ i }}" placeholder="Qty" step="0.1">
+        <input type="number" name="item_price_{{ i }}" placeholder="Unit Price" step="0.01">
+    </div>
+    {% endfor %}
+
+    <div style="margin-bottom: 15px;">
+        <label>Tax Total:</label>
+        <input type="number" name="tax_total" value="0" step="0.01">
+    </div>
+
+    <button type="submit" class="btn btn-primary">Create Estimate</button>
+</form>
+{% endblock %}

@@ -1,0 +1,56 @@
+{% extends "base/base_custom.html" %}
+
+{% block page_title %}Client: {{ client.name }}{% endblock %}
+
+{% block content %}
+<div class="actions" style="margin-bottom: 20px;">
+    {% if can_update %}
+    <a href="{% url 'clients:update' client.pk %}" class="btn btn-secondary">Edit Details</a>
+    {% endif %}
+    {% if can_archive %}
+    <button class="btn btn-danger">Archive</button>
+    {% endif %}
+    {% if can_create_project %}
+    <button class="btn btn-success">Add Project</button>
+    {% endif %}
+    <!-- Link to Client Chat -->
+    {% if can_chat %}
+    <a href="{% url 'chat:client_room' client.pk %}" class="btn btn-primary">Chat with Client</a>
+    {% endif %}
+</div>
+
+<div class="details-card">
+    <h3>Overview</h3>
+    <p><strong>Name:</strong> {{ client.name }}</p>
+    <p><strong>Status:</strong> {{ client.status }}</p>
+    <p><strong>Email:</strong> {{ client.contact_email|default:"-" }}</p>
+    <p><strong>Phone:</strong> {{ client.contact_phone|default:"-" }}</p>
+    <p><strong>Notes:</strong> {{ client.notes|default:"-" }}</p>
+</div>
+
+<hr>
+
+
+{% if project_requests %}
+<h3>Project Requests</h3>
+
+<ul>
+    {% for req in project_requests %}
+    <li><a href="{% url 'requests:detail' req.pk %}">{{ req.title }}</a> - <strong>{{ req.get_status_display }}</strong>
+        ({{ req.created_at|date:"M d, Y" }})</li>
+    {% empty %}
+    <li>No project requests found.</li>
+    {% endfor %}
+</ul>
+<hr>
+{% endif %}
+
+<h3>Projects</h3>
+<ul>
+    {% for project in projects %}
+    <li>{{ project.name }} - {{ project.status }}</li>
+    {% empty %}
+    <li>No projects found.</li>
+    {% endfor %}
+</ul>
+{% endblock %}

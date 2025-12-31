@@ -1,0 +1,74 @@
+{% extends "base/base_custom.html" %}
+
+{% block page_title %}My Tasks{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div class="card-body">
+        {% if tasks %}
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th>Title</th>
+                        <th>Project</th>
+                        <th>Status</th>
+                        <th>Priority</th>
+                        <th>Deadline</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for task in tasks %}
+                    <tr>
+                        <td><a href="{% url 'projects:task_detail' task.pk %}">{{ task.title }}</a></td>
+                        <td><a href="{% url 'projects:detail' task.project.pk %}">{{ task.project.name }}</a></td>
+                        <td><span class="badge bg-secondary">{{ task.get_status_display }}</span></td>
+                        <td>
+                            {% if task.priority == 'high' %}
+                            <span class="badge bg-danger">High</span>
+                            {% elif task.priority == 'medium' %}
+                            <span class="badge bg-warning text-dark">Medium</span>
+                            {% else %}
+                            <span class="badge bg-success">Low</span>
+                            {% endif %}
+                        </td>
+                        <td>{{ task.deadline|date:"M d, Y"|default:"-" }}</td>
+                        <td>
+                            <a href="{% url 'projects:task_detail' task.pk %}" class="btn btn-sm btn-info">View</a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Pagination -->
+        {% if is_paginated %}
+        <nav aria-label="Page navigation">
+            <ul class="pagination">
+                {% if page_obj.has_previous %}
+                <li class="page-item">
+                    <a class="page-link" href="?page={{ page_obj.previous_page_number }}">Previous</a>
+                </li>
+                {% endif %}
+                <li class="page-item disabled">
+                    <span class="page-link">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+                </li>
+                {% if page_obj.has_next %}
+                <li class="page-item">
+                    <a class="page-link" href="?page={{ page_obj.next_page_number }}">Next</a>
+                </li>
+                {% endif %}
+            </ul>
+        </nav>
+        {% endif %}
+
+        {% else %}
+        <div class="alert alert-info">
+            You have no tasks assigned at the moment.
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

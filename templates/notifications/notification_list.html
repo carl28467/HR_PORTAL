@@ -1,0 +1,60 @@
+{% extends "base/base_custom.html" %}
+
+{% block page_title %}Notifications{% endblock %}
+
+{% block content %}
+<div class="actions" style="margin-bottom: 20px; text-align: right;">
+    <form action="{% url 'notifications:mark_all_read' %}" method="post" style="display:inline;">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-secondary btn-sm">Mark All as Read</button>
+    </form>
+</div>
+
+<div class="notification-list">
+    {% for notification in notifications %}
+    <div class="card {% if notification.status == 'UNREAD' %}border-primary{% endif %}"
+        style="margin-bottom: 10px; padding: 15px; border: 1px solid #ddd; border-radius: 4px;">
+        <div style="display: flex; justify-content: space-between;">
+            <h5 style="margin: 0;">{{ notification.title }}</h5>
+            <small>{{ notification.created_at|timesince }} ago</small>
+        </div>
+        <p style="margin: 5px 0;">{{ notification.message }}</p>
+        {% if notification.link %}
+        <p style="margin: 5px 0;"><a href="{{ notification.link }}" class="btn btn-sm btn-info text-white">View Details
+                <i class="fas fa-external-link-alt ms-1"></i></a></p>
+        {% endif %}
+
+        {% if notification.status == 'UNREAD' %}
+        <div style="text-align: right;">
+            <form action="{% url 'notifications:mark_read' notification.pk %}" method="post" style="display:inline;">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-link btn-sm">Mark as Read</button>
+            </form>
+        </div>
+        {% endif %}
+    </div>
+    {% empty %}
+    <p>No notifications found.</p>
+    {% endfor %}
+</div>
+
+{% if is_paginated %}
+<div class="pagination">
+    <span class="step-links">
+        {% if page_obj.has_previous %}
+        <a href="?page=1">&laquo; first</a>
+        <a href="?page={{ page_obj.previous_page_number }}">previous</a>
+        {% endif %}
+
+        <span class="current">
+            Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}.
+        </span>
+
+        {% if page_obj.has_next %}
+        <a href="?page={{ page_obj.next_page_number }}">next</a>
+        <a href="?page={{ page_obj.paginator.num_pages }}">last &raquo;</a>
+        {% endif %}
+    </span>
+</div>
+{% endif %}
+{% endblock %}

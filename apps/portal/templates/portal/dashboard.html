@@ -1,0 +1,321 @@
+{% extends "base/base_portal.html" %}
+
+{% block content %}
+<style>
+    .dashboard-hero {
+        background: linear-gradient(135deg, #ffffff 0%, #fff0f5 100%);
+        border-radius: 16px;
+        padding: 2.5rem;
+        margin-bottom: 2rem;
+        box-shadow: 0 4px 20px rgba(136, 14, 79, 0.05);
+        border: 1px solid rgba(136, 14, 79, 0.1);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 1.5rem;
+    }
+
+    .hero-content h1 {
+        color: #880e4f;
+        font-weight: 800;
+        margin-bottom: 0.5rem;
+        letter-spacing: -0.5px;
+    }
+
+    .hero-content p {
+        font-size: 1.1rem;
+        color: #666;
+        margin-bottom: 0;
+    }
+
+    .quick-actions .btn {
+        padding: 0.75rem 1.5rem;
+        font-weight: 600;
+        border-radius: 8px;
+        transition: transform 0.2s, box-shadow 0.2s;
+    }
+
+    .quick-actions .btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    }
+
+    .btn-create {
+        background: linear-gradient(135deg, #ad1457 0%, #880e4f 100%);
+        border: none;
+        color: white;
+    }
+
+    .btn-create:hover {
+        background: linear-gradient(135deg, #c2185b 0%, #ad1457 100%);
+        color: white;
+    }
+
+    .section-title {
+        font-size: 1.25rem;
+        font-weight: 700;
+        color: #4a4a4a;
+        margin-bottom: 1.25rem;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .project-card {
+        background: white;
+        border-radius: 12px;
+        border: none;
+        transition: all 0.3s ease;
+        height: 100%;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .project-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 10px 25px rgba(0, 0, 0, 0.08);
+    }
+
+    .project-card::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 4px;
+        height: 100%;
+        background: #e0e0e0;
+        transition: background 0.3s;
+    }
+
+    .project-card:hover::before {
+        background: #ad1457;
+    }
+
+    /* Status Colors for side border */
+    .project-card[data-status="active"]::before {
+        background: #2e7d32;
+    }
+
+    .project-card[data-status="on_hold"]::before {
+        background: #f57c00;
+    }
+
+    .project-card[data-status="draft"]::before {
+        background: #9e9e9e;
+    }
+
+    .project-card[data-status="completed"]::before {
+        background: #1565c0;
+    }
+
+    .project-status-badge {
+        font-size: 0.75rem;
+        padding: 0.35em 0.8em;
+        border-radius: 50px;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+    .bg-active {
+        background-color: #e8f5e9;
+        color: #2e7d32;
+    }
+
+    .bg-draft {
+        background-color: #f5f5f5;
+        color: #616161;
+    }
+
+    .bg-on_hold {
+        background-color: #fff3e0;
+        color: #ef6c00;
+    }
+
+    .bg-completed {
+        background-color: #e3f2fd;
+        color: #1565c0;
+    }
+
+    .invoice-card {
+        background: white;
+        border-radius: 12px;
+        padding: 1.5rem;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 1rem;
+        transition: transform 0.2s;
+        border-left: 4px solid transparent;
+    }
+
+    .invoice-card:hover {
+        transform: translateX(5px);
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+    }
+
+    .invoice-card.unpaid {
+        border-left-color: #c62828;
+    }
+
+    .invoice-card.paid {
+        border-left-color: #2e7d32;
+    }
+
+    .amount-due {
+        font-size: 1.1rem;
+        font-weight: 700;
+        color: #c62828;
+    }
+
+    .empty-state {
+        text-align: center;
+        padding: 3rem;
+        background: white;
+        border-radius: 12px;
+        color: #999;
+    }
+</style>
+
+<div class="container py-4">
+    {% if client %}
+    <!-- Hero Section -->
+    <div class="dashboard-hero">
+        <div class="hero-content">
+            <h1>Welcome back, {{ client.name }}</h1>
+            <p>Here's what's happening with your projects today.</p>
+        </div>
+        <div class="quick-actions">
+            <a href="{% url 'requests:list' %}" class="btn btn-light border me-2">
+                <i class="fas fa-list-ul me-2"></i>My Requests
+            </a>
+            <a href="{% url 'requests:create' %}" class="btn btn-create shadow-sm">
+                <i class="fas fa-plus me-2"></i>Start New Project
+            </a>
+        </div>
+    </div>
+
+    <div class="row g-4 mb-5">
+        <!-- Projects Column -->
+        <div class="col-lg-8">
+            <h3 class="section-title">
+                <i class="fas fa-briefcase text-muted"></i> Recent Projects
+            </h3>
+
+            <div class="row g-3">
+                {% for project in projects %}
+                <div class="col-md-6">
+                    <div class="card project-card h-100 p-4 shadow-sm" data-status="{{ project.status }}">
+                        <div class="d-flex justify-content-between align-items-start mb-3">
+                            <h5 class="fw-bold mb-0 text-truncate" style="max-width: 70%;" title="{{ project.name }}">{{ project.name }}</h5>
+                            <span class="project-status-badge bg-{{ project.status }}">
+                                {{ project.get_status_display }}
+                            </span>
+                        </div>
+
+                        <div class="mb-4">
+                            {% if project.progress > 0 %}
+                            <div class="d-flex justify-content-between small text-muted mb-1">
+                                <span>Progress</span>
+                                <span>{{ project.progress }}%</span>
+                            </div>
+                            <div class="progress" style="height: 6px;">
+                                <div class="progress-bar bg-success" role="progressbar"
+                                    style="width: {{ project.progress }}%"></div>
+                            </div>
+                            {% else %}
+                            <p class="text-muted small mb-0">No tasks tracked yet.</p>
+                            {% endif %}
+                        </div>
+
+                        <div class="mt-auto d-flex justify-content-between align-items-center">
+                            <small class="text-muted">
+                                <i class="far fa-calendar-alt me-1"></i>
+                                {% if project.start_date %}{{ project.start_date|date:"M j, Y" }}{% else %}Not started{% endif %}
+                            </small>
+                            <a href="{% url 'portal:project_detail' project.pk %}"
+                                class="btn btn-sm btn-outline-primary rounded-pill px-3">
+                                View Details
+                            </a>
+                        </div>
+                    </div>
+                </div>
+                {% empty %}
+                <div class="col-12">
+                    <div class="empty-state">
+                        <i class="fas fa-rocket fa-3x mb-3 text-secondary opacity-25"></i>
+                        <h5>No active projects</h5>
+                        <p>Ready to start something new?</p>
+                        <a href="{% url 'requests:create' %}" class="btn btn-sm btn-outline-primary mt-2">Submit a
+                            Request</a>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- Invoices/Sidebar Column -->
+        <div class="col-lg-4">
+
+            <!-- Announcements Widget -->
+            {% include 'announcements/includes/widget.html' %}
+
+            <h3 class="section-title">
+                <i class="fas fa-file-invoice-dollar text-muted"></i> Recent Invoices
+            </h3>
+
+            <div class="bg-transparent"> <!-- Container for invoices -->
+                {% for invoice in invoices %}
+                <div class="invoice-card shadow-sm {% if invoice.balance_due > 0 %}unpaid{% else %}paid{% endif %}">
+                    <div>
+                        <div class="fw-bold text-dark">#{{ invoice.invoice_number }}</div>
+                        <div class="small text-muted">{{ invoice.created_at|date:"M j" }}</div>
+                    </div>
+                    <div class="text-end">
+                        {% if invoice.balance_due > 0 %}
+                        <div class="amount-due">${{ invoice.balance_due }}</div>
+                        <small class="text-danger fw-bold" style="font-size: 0.7em;">DUE</small>
+                        {% else %}
+                        <div class="text-success fw-bold">PAID</div>
+                        {% endif %}
+                    </div>
+                    <a href="{% url 'portal:invoice_detail' invoice.pk %}" class="stretched-link"></a>
+                </div>
+                {% empty %}
+                <div class="empty-state py-4">
+                    <i class="fas fa-receipt fa-2x mb-2 text-secondary opacity-25"></i>
+                    <p class="mb-0 small">No recent invoices.</p>
+                </div>
+                {% endfor %}
+            </div>
+
+            <!-- Quick Info / Contact Card -->
+            <div class="card border-0 shadow-sm mt-4 bg-white rounded-3">
+                <div class="card-body p-4">
+                    <h6 class="fw-bold text-uppercase text-muted small mb-3">Need Help?</h6>
+                    <div class="d-flex align-items-center mb-3">
+                        <div class="bg-light rounded-circle p-2 me-3 text-primary">
+                            <i class="fas fa-envelope"></i>
+                        </div>
+                        <div>
+                            <div class="small text-muted">Support Email</div>
+                            <div class="fw-bold">support@hexon.com</div>
+                        </div>
+                    </div>
+                    <a href="{% url 'knowledge_base:home' %}" class="btn btn-outline-secondary w-100 btn-sm">
+                        Visit Knowledge Base
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% else %}
+    <div class="alert alert-warning shadow-sm border-0 rounded-3 p-4 text-center">
+        <i class="fas fa-exclamation-triangle fa-2x mb-3 text-warning"></i>
+        <h4>Account Not Linked</h4>
+        <p class="mb-0">You are not associated with any client account. Please contact support.</p>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,188 @@
+{% extends "base/base_custom.html" %}
+
+{% block page_title %}Task: {{ task.title }}{% endblock %}
+
+{% block content %}
+<div class="row">
+    <!-- Main Content -->
+    <div class="col-md-8">
+        <div class="card mb-4">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h4 class="mb-0">{{ task.title }}</h4>
+                <div>
+                    {% if can_update %}
+                    <a href="{% url 'projects:task_update' task.pk %}" class="btn btn-sm btn-secondary">Edit</a>
+                    {% endif %}
+                </div>
+            </div>
+            <div class="card-body">
+                <p class="text-muted">
+                    In <a href="{% url 'projects:detail' task.project.pk %}">{{ task.project.name }}</a>
+                    | Created by {{ task.created_by.get_full_name|default:task.created_by.username }}
+                </p>
+                <hr>
+                <div class="task-description"> {{ task.description|linebreaks|default:"<em>No description provided.</em>" }}
+                </div>
+
+            </div>
+        </div>
+
+        <!-- Comments Section -->
+        <div class="card">
+            <h5 class="card-header">Activity & Comments</h5>
+            <div class="card-body">
+                {% for comment in comments %}
+                <div class="d-flex mb-3">
+                    <div class="flex-shrink-0">
+                        {% if comment.author.avatar %}
+                        <img src="{{ comment.author.avatar.url }}" class="rounded-circle" width="40" height="40">
+                        {% else %}
+                        <div class="avatar-placeholder rounded-circle bg-info d-flex align-items-center justify-content-center text-white"
+                            style="width: 40px; height: 40px;">
+                            {{ comment.author.username|slice:":1"|upper }}
+                        </div>
+                        {% endif %}
+                    </div>
+                    <div class="flex-grow-1 ms-3">
+                        <div class="d-flex justify-content-between">
+                            <h6 class="mb-0">{{ comment.author.get_full_name|default:comment.author.username }}</h6>
+                            <small class="text-muted">{{ comment.created_at|date:"M d, Y H:i" }}</small>
+                        </div>
+                        <div class="mt-1">
+                            {{ comment.body|linebreaks }}
+                        </div>
+
+                        {% if comment.attachments.exists %}
+                        <div class="mt-2">
+                            <small class="text-muted">Attachments:</small>
+                            <ul class="list-unstyled">
+                                {% for attachment in comment.attachments.all %}
+                                <li>
+                                    <a href="{{ attachment.file.url }}" target="_blank" class="text-decoration-none">
+                                        <i class="bi bi-paperclip"></i> {{ attachment.file.name|cut:"task_attachments/"
+                                        }}
+                                    </a>
+                                </li>
+                                {% endfor %}
+                            </ul>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+                {% if not forloop.last %}
+                <hr>{% endif %}
+                {% empty %}
+                <p class="text-muted text-center my-3">No comments yet. Be the first to comment!</p>
+                {% endfor %}
+
+                <hr>
+
+                <h6 class="mb-3">Add a Comment</h6>
+                <form method="post" enctype="multipart/form-data">
+                    {% csrf_token %}
+                    <div class="mb-3">
+                        {{ comment_form.body }}
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label text-muted small">Attachments</label>
+                        {{ comment_form.attachments }}
+                    </div>
+                    <button type="submit" class="btn btn-primary btn-sm">Post Comment</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Sidebar -->
+    <div class="col-md-4">
+        <div class="card mb-3">
+            <h5 class="card-header">Details</h5>
+            <ul class="list-group list-group-flush">
+                <li class="list-group-item d-flex justify-content-between align-items-center">
+                    Status
+                    <div class="d-flex align-items-center">
+                        <span class="badge bg-secondary me-2">{{ task.get_status_display }}</span>
+                        {% if can_change_status %}
+                        <div class="dropdown">
+                            <button class="btn btn-sm btn-outline-secondary dropdown-toggle" type="button"
+                                id="statusDropdown" data-bs-toggle="dropdown" aria-expanded="false">
+                                Change
+                            </button>
+                            <ul class="dropdown-menu" aria-labelledby="statusDropdown">
+                                <li>
+                                    <form action="{% url 'projects:task_change_status' task.pk 'todo' %}" method="post">
+                                        {% csrf_token %}
+                                        <button type="submit" class="dropdown-item">To Do</button>
+                                    </form>
+                                </li>
+                                <li>
+                                    <form action="{% url 'projects:task_change_status' task.pk 'in_progress' %}"
+                                        method="post">
+                                        {% csrf_token %}
+                                        <button type="submit" class="dropdown-item">In Progress</button>
+                                    </form>
+                                </li>
+                                <li>
+                                    <form action="{% url 'projects:task_change_status' task.pk 'blocked' %}"
+                                        method="post">
+                                        {% csrf_token %}
+                                        <button type="submit" class="dropdown-item">Blocked</button>
+                                    </form>
+                                </li>
+                                <li>
+                                    <hr class="dropdown-divider">
+                                </li>
+                                <li>
+                                    <form action="{% url 'projects:task_change_status' task.pk 'done' %}" method="post">
+                                        {% csrf_token %}
+                                        <button type="submit" class="dropdown-item text-success">Done</button>
+                                    </form>
+                                </li>
+                            </ul>
+                        </div>
+                        {% endif %}
+                    </div>
+                </li>
+                <li class="list-group-item d-flex justify-content-between align-items-center">
+                    Priority
+                    {% if task.priority == 'high' %}
+                    <span class="badge bg-danger">High</span>
+                    {% elif task.priority == 'medium' %}
+                    <span class="badge bg-warning text-dark">Medium</span>
+                    {% else %}
+                    <span class="badge bg-success">Low</span>
+                    {% endif %}
+                </li>
+                <li class="list-group-item">
+                    <strong>Assigned To:</strong><br>
+                    {% if task.assigned_to %}
+                    <div class="d-flex align-items-center mt-2">
+                        {% if task.assigned_to.avatar %}
+                        <img src="{{ task.assigned_to.avatar.url }}" class="rounded-circle me-2" width="24" height="24">
+                        {% else %}
+                        <span class="badge rounded-circle bg-info me-2">{{ task.assigned_to.username|slice:":1"
+                            }}</span>
+                        {% endif %}
+                        {{ task.assigned_to.get_full_name|default:task.assigned_to.username }}
+                    </div>
+                    {% else %}
+                    <span class="text-muted">Unassigned</span>
+                    {% endif %}
+                </li>
+                <li class="list-group-item">
+                    <strong>Deadline:</strong><br>
+                    {{ task.deadline|date:"M d, Y H:i"|default:"No Deadline" }}
+                </li>
+                <li class="list-group-item">
+                    <strong>Labels:</strong><br>
+                    {% for label in task.labels.all %}
+                    <span class="badge bg-light text-dark border">{{ label.name }}</span>
+                    {% empty %}
+                    <span class="text-muted small">No labels</span>
+                    {% endfor %}
+                </li>
+            </ul>
+        </div>
+    </div>
+</div>
+{% endblock %}

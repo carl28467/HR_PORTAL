@@ -1,0 +1,29 @@
+{% extends 'base/base_custom.html' %}
+{% load crispy_forms_tags %}
+
+{% block title %}Create Help Article{% endblock %}
+{% block page_title %}Create Help Article{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row justify-content-center">
+        <div class="col-md-9">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">New Help Article</h5>
+                </div>
+                <div class="card-body">
+                    <form method="post" enctype="multipart/form-data">
+                        {% csrf_token %}
+                        {{ form|crispy }}
+                        <div class="mt-4">
+                            <button type="submit" class="btn btn-primary">Create Article</button>
+                            <a href="{% url 'help_articles:home' %}" class="btn btn-secondary ms-2">Cancel</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

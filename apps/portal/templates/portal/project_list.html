@@ -1,0 +1,26 @@
+{% extends "base/base_portal.html" %}
+{% block content %}
+<h2>My Projects</h2>
+<table>
+    <thead>
+        <tr>
+            <th>Name</th>
+            <th>Status</th>
+            <th>Progress</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for project in projects %}
+        <tr>
+            <td><a href="{% url 'portal:project_detail' project.pk %}">{{ project.name }}</a></td>
+            <td>{{ project.status }}</td>
+            <td>{{ project.progress }}%</td>
+        </tr>
+        {% empty %}
+        <tr>
+            <td colspan="3">No projects.</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock %}

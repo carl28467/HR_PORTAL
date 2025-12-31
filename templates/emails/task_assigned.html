@@ -1,0 +1,10 @@
+{% extends "emails/base_email.html" %}
+
+{% block content %}
+<h3>New Task Assigned: {{ task.title }}</h3>
+<p>Hello {{ recipient.first_name }},</p>
+<p>You have been assigned to a new task in project <strong>{{ task.project.name }}</strong>.</p>
+<p><strong>Description:</strong> {{ task.description|truncatewords:20 }}</p>
+<p><strong>Priority:</strong> {{ task.priority }}</p>
+<p><strong>Due Date:</strong> {{ task.due_date|default:"Top Priority" }}</p>
+{% endblock %}

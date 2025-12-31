@@ -1,0 +1,203 @@
+{% extends 'base/base_custom.html' %}
+
+{% block page_title %}Calendar{% endblock %}
+
+{% block content %}
+<div class="card" style="background: #fff; padding: 20px; border: 1px solid #ddd; border-radius: 4px;">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+        <h3>My Calendar</h3>
+        <div>
+            <!-- Legend -->
+            <span class="badge" style="background-color: #3788d8; margin-right: 5px;">Personal</span>
+            <span class="badge" style="background-color: #6610f2; margin-right: 5px;">Team</span>
+            <span class="badge" style="background-color: #20c997; margin-right: 5px;">Client</span>
+            <span class="badge" style="background-color: #dc3545;">Deadlines</span>
+        </div>
+        <!-- Add Event Button (TODO: Modal) -->
+    </div>
+
+    <div id='calendar'></div>
+</div>
+
+<!-- Create Event Modal -->
+<div class="modal fade" id="createEventModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Create New Event</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <form id="createEventForm">
+                    <div class="mb-3">
+                        <label class="form-label">Title</label>
+                        <input type="text" class="form-control" id="eventTitle" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Date (Start)</label>
+                        <input type="datetime-local" class="form-control" id="eventStart" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Date (End)</label>
+                        <input type="datetime-local" class="form-control" id="eventEnd">
+                    </div>
+                    <div class="mb-3 form-check">
+                        <input type="checkbox" class="form-check-input" id="eventAllDay" checked>
+                        <label class="form-check-label">All Day</label>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Visibility</label>
+                        <select class="form-select" id="eventVisibility">
+                            <option value="private">Private</option>
+                            <option value="team">Team (Project)</option>
+                            <option value="client">Client</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Description</label>
+                        <textarea class="form-control" id="eventDescription"></textarea>
+                    </div>
+                    <div class="mb-3 form-check">
+                        <input type="checkbox" class="form-check-input" id="eventRecurring">
+                        <label class="form-check-label">Recurring Task?</label>
+                    </div>
+                    <div class="mb-3" id="recurrenceOptions" style="display: none;">
+                        <label class="form-label">Frequency</label>
+                        <select class="form-select" id="eventFrequency">
+                            <option value="daily">Daily</option>
+                            <option value="weekly">Weekly</option>
+                            <option value="monthly">Monthly</option>
+                            <option value="yearly">Yearly</option>
+                        </select>
+                        <small class="text-muted">A new task will be created automatically based on this
+                            schedule.</small>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                <button type="button" class="btn btn-primary" id="saveEventBtn">Save Event</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Event Details Modal -->
+<div class="modal fade" id="eventDetailsModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="detailTitle">Event Title</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <p id="detailTime"></p>
+                <p id="detailDescription"></p>
+                <p><strong>Visibility:</strong> <span id="detailVisibility"></span></p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        var calendarEl = document.getElementById('calendar');
+        var createModal = new bootstrap.Modal(document.getElementById('createEventModal'));
+        var detailModal = new bootstrap.Modal(document.getElementById('eventDetailsModal'));
+
+        var calendar = new FullCalendar.Calendar(calendarEl, {
+            initialView: 'dayGridMonth',
+            headerToolbar: {
+                left: 'prev,next today',
+                center: 'title',
+                right: 'dayGridMonth,timeGridWeek,timeGridDay'
+            },
+            events: '{% url "calendar:events_api" %}',
+            selectable: true,
+            editable: false, // For now
+
+            dateClick: function (info) {
+                // Open Create Modal
+                document.getElementById('createEventForm').reset();
+                // Set start date from click (info.dateStr is YYYY-MM-DD)
+                // datetime-local needs YYYY-MM-DDTHH:MM
+                var dateStr = info.dateStr;
+                if (dateStr.length === 10) dateStr += 'T09:00';
+                document.getElementById('eventStart').value = dateStr;
+                createModal.show();
+            },
+
+            eventClick: function (info) {
+                // Show details
+                var props = info.event.extendedProps;
+                if (props.type === 'reminder') {
+                    // Maybe link to source?
+                    return;
+                }
+
+                document.getElementById('detailTitle').innerText = info.event.title;
+                document.getElementById('detailTime').innerText = info.event.start.toLocaleString();
+                document.getElementById('detailDescription').innerText = props.description || 'No description';
+                document.getElementById('detailVisibility').innerText = props.visibility;
+                detailModal.show();
+            },
+            height: 'auto',
+            aspectRatio: 1.8,
+        });
+        calendar.render();
+
+        // Toggle Recurrence Options
+        document.getElementById('eventRecurring').addEventListener('change', function () {
+            document.getElementById('recurrenceOptions').style.display = this.checked ? 'block' : 'none';
+        });
+
+        // Handle Save
+        document.getElementById('saveEventBtn').addEventListener('click', function () {
+            var data = {
+                title: document.getElementById('eventTitle').value,
+                start: document.getElementById('eventStart').value,
+                end: document.getElementById('eventEnd').value,
+                allDay: document.getElementById('eventAllDay').checked,
+                visibility: document.getElementById('eventVisibility').value,
+                description: document.getElementById('eventDescription').value
+            };
+
+            if (document.getElementById('eventRecurring').checked) {
+                data.recurrence = document.getElementById('eventFrequency').value;
+            }
+
+            fetch('{% url "calendar:events_api" %}', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': '{{ csrf_token }}'
+                },
+                body: JSON.stringify(data)
+            })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.status === 'success') {
+                        createModal.hide();
+                        calendar.refetchEvents();
+                    } else {
+                        alert('Error: ' + data.message);
+                    }
+                });
+        });
+    });
+</script>
+
+<style>
+    .fc-event {
+        cursor: pointer;
+    }
+
+    #calendar {
+        max-width: 100%;
+        margin: 0 auto;
+    }
+</style>
+{% endblock %}

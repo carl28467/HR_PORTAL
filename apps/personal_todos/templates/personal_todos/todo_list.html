@@ -1,0 +1,82 @@
+{% extends "base/personal_base.html" %}
+{% load crispy_forms_tags %}
+
+{% block personal_content %}
+<div class="row">
+    <div class="col-md-8 mx-auto">
+        <div class="card mb-4 border-0 shadow-sm">
+            <div class="card-body">
+                <form method="post" action="{% url 'personal_todos:list' %}">
+                    {% csrf_token %}
+                    <div class="row g-2 align-items-center">
+                        <div class="col-md-6">
+                            {{ form.title }}
+                        </div>
+                        <div class="col-md-3">
+                            {{ form.due_date }}
+                        </div>
+                        <div class="col-md-3">
+                            <button type="submit" class="btn btn-primary w-100">
+                                <i class="fas fa-plus me-1"></i> Add
+                            </button>
+                        </div>
+                    </div>
+                    <div class="mt-2 text-muted small">
+                        <i class="fas fa-lock me-1"></i> Private to you.
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <div class="list-group shadow-sm">
+            {% for todo in todos %}
+            <div class="list-group-item d-flex justify-content-between align-items-center py-3">
+                <div class="d-flex align-items-center gap-3">
+                    <form method="post" action="{% url 'personal_todos:update' todo.id %}" class="d-inline">
+                        {% csrf_token %}
+                        <input type="hidden" name="toggle_complete" value="true">
+                        <input type="checkbox" class="form-check-input fs-5" style="cursor: pointer;"
+                            onchange="this.form.submit()" {% if todo.is_completed %}checked{% endif %}>
+                    </form>
+
+                    <div>
+                        <h5 class="mb-1 {% if todo.is_completed %}text-decoration-line-through text-muted{% endif %}">{{ todo.title }}</h5>
+                        {% if todo.due_date %}
+                        <small class="{% if todo.is_completed %}text-muted{% else %}text-primary{% endif %}">
+                            <i class="far fa-calendar-alt me-1"></i>{{ todo.due_date }}
+                        </small>
+                        {% endif %}
+                        {% if todo.description %}
+                        <p class="mb-1 text-muted small mt-1">{{ todo.description }}</p>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <div class="d-flex align-items-center gap-2">
+                    <a href="{% url 'personal_todos:update' todo.id %}"
+                        class="btn btn-sm btn-outline-secondary border-0" title="Edit">
+                        <i class="fas fa-pencil-alt"></i>
+                    </a>
+
+                    <form method="post" action="{% url 'personal_todos:delete' todo.id %}" class="d-inline"
+                        onsubmit="return confirm('Are you sure you want to delete this to-do?');">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-sm btn-outline-danger border-0" title="Delete">
+                            <i class="fas fa-trash-alt"></i>
+                        </button>
+                    </form>
+                </div>
+            </div>
+            {% empty %}
+            <div class="list-group-item text-center text-muted py-5">
+                <div class="mb-3">
+                    <i class="fas fa-clipboard-check fa-3x text-light"></i>
+                </div>
+                <h5>All caught up!</h5>
+                <p class="mb-0">You have no pending to-do items.</p>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endblock %}

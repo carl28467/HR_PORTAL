@@ -1,0 +1,121 @@
+{% extends base_template %}
+
+{% block title %}{{ article.title }} - Knowledge Base{% endblock %}
+
+{% block content %}
+<style>
+    .article-container {
+        max-width: 800px;
+        margin: 0 auto;
+    }
+
+    .article-header {
+        margin-bottom: 2rem;
+        border-bottom: 1px solid #eee;
+        padding-bottom: 2rem;
+    }
+
+    .article-title {
+        font-weight: 800;
+        color: #2c3e50;
+        font-size: 2.5rem;
+        margin-bottom: 1rem;
+    }
+
+    .article-meta {
+        color: #6c757d;
+        font-size: 0.9rem;
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+    }
+
+    .article-content {
+        font-size: 1.15rem;
+        line-height: 1.8;
+        color: #333;
+    }
+
+    .article-content h2 {
+        margin-top: 2rem;
+        margin-bottom: 1rem;
+        font-weight: 700;
+        color: #444;
+    }
+
+    .article-content p {
+        margin-bottom: 1.5rem;
+    }
+
+    .back-nav {
+        margin-bottom: 2rem;
+    }
+
+    .back-link {
+        color: #880e4f;
+        text-decoration: none;
+        font-weight: 500;
+        display: inline-flex;
+        align-items: center;
+        transition: transform 0.2s;
+    }
+
+    .back-link:hover {
+        transform: translateX(-5px);
+        color: #ad1457;
+    }
+
+    .feedback-section {
+        margin-top: 4rem;
+        padding-top: 2rem;
+        border-top: 1px solid #eee;
+        text-align: center;
+    }
+</style>
+
+<div class="article-container">
+    <div class="back-nav">
+        <a href="{% url 'knowledge_base:home' %}" class="back-link">
+            <i class="fas fa-arrow-left me-2"></i> Back to Knowledge Base
+        </a>
+    </div>
+
+    <div class="card border-0 shadow-lg rounded-4 overflow-hidden">
+        <div class="card-body p-5"> <!-- Increased padding -->
+            <div class="article-header">
+                <span class="badge bg-light text-dark border mb-3">
+                    <i class="far fa-folder me-1"></i> {{ article.category.name }}
+                </span>
+                <h1 class="article-title">{{ article.title }}</h1>
+                <div class="article-meta">
+                    <span><i class="far fa-calendar-alt me-1"></i> {{ article.updated_at|date:"F j, Y" }}</span>
+                    <!-- Functional placeholder for reading time if implemented later -->
+                    <span><i class="far fa-clock me-1"></i> ~2 min read</span>
+                </div>
+            </div>
+
+            <div class="article-content">
+                {% if article.image %}
+                <div class="mb-4 text-center">
+                    <img src="{{ article.image.url }}" class="img-fluid rounded border shadow-sm"
+                        alt="{{ article.title }}">
+                </div>
+                {% endif %}
+                {{ article.content|linebreaks }}
+            </div>
+
+            <div class="feedback-section">
+                <p class="text-muted mb-3">Was this article helpful?</p>
+                <div class="btn-group" role="group">
+                    <button type="button" class="btn btn-outline-success btn-sm px-3 rounded-pill me-2">
+                        <i class="far fa-thumbs-up me-1"></i> Yes
+                    </button>
+                    <button type="button" class="btn btn-outline-secondary btn-sm px-3 rounded-pill">
+                        <i class="far fa-thumbs-down me-1"></i> No
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

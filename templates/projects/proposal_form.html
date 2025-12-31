@@ -1,0 +1,32 @@
+{% extends "base/base_custom.html" %}
+{% load crispy_forms_tags %}
+
+{% block page_title %}Submit Proposal for {{ project.name }}{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header">
+                <h4 class="mb-0">Submit Project Proposal</h4>
+            </div>
+            <div class="card-body">
+                <p class="text-muted mb-4">
+                    Submit a proposal for <strong>{{ project.name }}</strong> (Client: {{ project.client.name }}).
+                    Once accepted, the project will be activated.
+                </p>
+
+                <form method="post" enctype="multipart/form-data">
+                    {% csrf_token %}
+                    {{ form|crispy }}
+
+                    <div class="d-grid gap-2 d-md-flex justify-content-md-end mt-4">
+                        <a href="{% url 'projects:detail' project.pk %}" class="btn btn-secondary me-md-2">Cancel</a>
+                        <button type="submit" class="btn btn-primary">Submit Proposal</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

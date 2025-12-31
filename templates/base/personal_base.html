@@ -1,0 +1,27 @@
+{% extends "base/base_custom.html" %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row mb-4">
+        <div class="col-12">
+            <h2 class="mb-4">Personal Tools</h2>
+            <ul class="nav nav-tabs mb-4">
+                <li class="nav-item">
+                    <a class="nav-link {% if request.resolver_match.app_name == 'personal_todos' %}active{% endif %}"
+                        href="{% url 'personal_todos:list' %}">
+                        <i class="fas fa-check-square me-2"></i>My To-Do List
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link {% if request.resolver_match.app_name == 'personal_notes' %}active{% endif %}"
+                        href="{% url 'personal_notes:list' %}">
+                        <i class="fas fa-sticky-note me-2"></i>My Notes
+                    </a>
+                </li>
+            </ul>
+        </div>
+    </div>
+
+    {% block personal_content %}{% endblock %}
+</div>
+{% endblock %}

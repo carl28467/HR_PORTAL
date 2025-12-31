@@ -1,0 +1,178 @@
+{% extends base_template %}
+
+{% block title %}Knowledge Base{% endblock %}
+
+{% block content %}
+<style>
+    .kb-hero {
+        background: linear-gradient(135deg, #880e4f 0%, #ad1457 100%);
+        color: white;
+        padding: 4rem 2rem;
+        border-radius: 1rem;
+        margin-bottom: 3rem;
+        text-align: center;
+        box-shadow: 0 10px 20px rgba(136, 14, 79, 0.2);
+    }
+
+    .kb-search-box {
+        max-width: 600px;
+        margin: 0 auto;
+        position: relative;
+    }
+
+    .kb-search-input {
+        width: 100%;
+        padding: 1rem 1.5rem;
+        padding-left: 3rem;
+        border: none;
+        border-radius: 50px;
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        font-size: 1.1rem;
+    }
+
+    .kb-search-icon {
+        position: absolute;
+        left: 1rem;
+        top: 50%;
+        transform: translateY(-50%);
+        color: #888;
+    }
+
+    .category-card {
+        border: none;
+        border-radius: 12px;
+        transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+        background: white;
+        height: 100%;
+        overflow: hidden;
+    }
+
+    .category-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 15px 30px rgba(0, 0, 0, 0.1);
+    }
+
+    .category-header {
+        padding: 1.5rem;
+        border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+        background: #fff;
+    }
+
+    .category-title {
+        color: #880e4f;
+        font-weight: 700;
+        margin-bottom: 0.5rem;
+        display: flex;
+        align-items: center;
+    }
+
+    .article-list {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+    }
+
+    .article-item {
+        border-bottom: 1px solid #f0f0f0;
+        transition: background-color 0.2s;
+    }
+
+    .article-item:last-child {
+        border-bottom: none;
+    }
+
+    .article-link {
+        display: block;
+        padding: 1rem 1.5rem;
+        color: #444;
+        text-decoration: none;
+        display: flex;
+        align-items: center;
+    }
+
+    .article-link:hover {
+        background-color: #fce4ec;
+        /* Light pink hover */
+        color: #880e4f;
+    }
+
+    .article-icon {
+        color: #ad1457;
+        margin-right: 10px;
+        opacity: 0.7;
+    }
+
+    .btn-add-article {
+        background-color: rgba(255, 255, 255, 0.2);
+        color: white;
+        border: 1px solid rgba(255, 255, 255, 0.4);
+        backdrop-filter: blur(5px);
+        transition: all 0.2s;
+    }
+
+    .btn-add-article:hover {
+        background-color: white;
+        color: #880e4f;
+    }
+</style>
+
+<div class="kb-hero">
+    <h1 class="display-4 fw-bold mb-3">How can we help?</h1>
+    <p class="lead mb-4 opacity-75">Search our knowledge base for answers to your questions.</p>
+
+    <div class="kb-search-box">
+        <i class="fas fa-search kb-search-icon"></i>
+        <!-- Visual Only Search Input for UI Enhancement -->
+        <input type="text" class="kb-search-input"
+            placeholder="Search for articles (e.g. 'Invoicing', 'Project Setup')..." disabled>
+    </div>
+
+    {% if user.is_superuser or user.is_staff %}
+    <div class="mt-4">
+        <a href="{% url 'knowledge_base:article_create' %}" class="btn btn-add-article btn-sm rounded-pill px-4 py-2">
+            <i class="fas fa-plus me-1"></i> Add New Article
+        </a>
+    </div>
+    {% endif %}
+</div>
+
+<div class="row g-4">
+    {% for category in categories %}
+    <div class="col-md-6 col-lg-4">
+        <div class="category-card shadow-sm">
+            <div class="category-header">
+                <h5 class="category-title">
+                    <i class="fas fa-folder-open me-2 text-secondary opacity-50"></i>
+                    {{ category.name }}
+                </h5>
+                {% if category.description %}
+                <p class="text-muted small mb-0">{{ category.description|truncatechars:80 }}</p>
+                {% endif %}
+            </div>
+
+            <ul class="article-list">
+                {% for article in category.articles.all %}
+                {% if article.status == 'PUBLISHED' and article.visible_to_clients %}
+                <li class="article-item">
+                    <a href="{% url 'knowledge_base:article_detail' article.pk %}" class="article-link">
+                        <i class="far fa-file-alt article-icon"></i>
+                        <span class="text-truncate">{{ article.title }}</span>
+                    </a>
+                </li>
+                {% endif %}
+                {% empty %}
+                <li class="p-3 text-muted text-center small italic">No articles yet.</li>
+                {% endfor %}
+            </ul>
+        </div>
+    </div>
+    {% empty %}
+    <div class="col-12 text-center py-5">
+        <div class="text-muted">
+            <i class="far fa-folder-open fa-3x mb-3 opacity-25"></i>
+            <p>No knowledge base categories found.</p>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}

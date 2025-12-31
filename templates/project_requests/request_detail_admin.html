@@ -1,0 +1,85 @@
+{% extends 'base/base_custom.html' %}
+
+{% block page_title %}{{ req.title }}{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+    <h1 class="h2">{{ req.title }}</h1>
+    <div class="btn-toolbar mb-2 mb-md-0">
+        <a href="{% url 'clients:detail' req.client.pk %}" class="btn btn-sm btn-outline-secondary">
+            Back to Client
+        </a>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-9">
+        <div class="card shadow-sm mb-4">
+            <div class="card-body">
+                <h5>Description</h5>
+                <p>{{ req.description|linebreaks }}</p>
+
+                <h5>Budget Range</h5>
+                <p>{{ req.budget_range|default:"Not specified" }}</p>
+
+                <div class="row mt-4">
+                    <div class="col-md-6">
+                        <strong>Expected Start:</strong> {{ req.expected_start_date|default:"-" }}
+                    </div>
+                    <div class="col-md-6">
+                        <strong>Expected End:</strong> {{ req.expected_end_date|default:"-" }}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card shadow-sm mb-4">
+            <div class="card-body">
+                <h6>Client</h6>
+                <p class="small"><a href="{% url 'clients:detail' req.client.pk %}">{{ req.client.name }}</a></p>
+                <hr>
+
+                <h6>Status</h6>
+                <span
+                    class="badge w-100 py-2 {% if req.status == 'ACCEPTED' %}bg-success{% elif req.status == 'REJECTED' %}bg-danger{% elif req.status == 'REVIEWING' %}bg-warning text-dark{% else %}bg-secondary{% endif %}">
+                    {{ req.get_status_display }}
+                </span>
+
+                <h6 class="mt-4">Submitted</h6>
+                <p class="small text-muted">{{ req.submitted_at }}</p>
+
+                {% if req.reviewed_by %}
+                <h6 class="mt-4">Reviewed By</h6>
+                <p class="small text-muted">{{ req.reviewed_by }}<br>{{ req.reviewed_at|default:"" }}</p>
+                {% endif %}
+
+                {% if can_review %}
+                {% if req.status == 'SUBMITTED' or req.status == 'REVIEWING' %}
+                <hr>
+                <h6>Management</h6>
+                <div class="d-grid gap-2">
+                    <form action="{% url 'requests:approve' req.pk %}" method="post">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-success w-100 mb-2">Approve Request</button>
+                    </form>
+
+                    <button type="button" class="btn btn-danger w-100"
+                        onclick="document.getElementById('reject-form').style.display='block'">Decline Request</button>
+
+                    <div id="reject-form" style="display:none;" class="mt-2">
+                        <form action="{% url 'requests:reject' req.pk %}" method="post">
+                            {% csrf_token %}
+                            <textarea name="reason" class="form-control mb-2" placeholder="Reason for rejection..."
+                                required></textarea>
+                            <button type="submit" class="btn btn-danger btn-sm w-100">Confirm Decline</button>
+                        </form>
+                    </div>
+                </div>
+                {% endif %}
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
