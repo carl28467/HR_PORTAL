@@ -440,12 +440,40 @@ The system requires some initial data. You can use the provided scripts:
 # Create organization
 python create_db.py
 
-# Set up initial permissions and roles
-python setup_permissions.py
-
-# Create sample employees (optional)
-python seed_employees.py
+# Grant leave permissions (if applicable)
+python grant_leave_perms.py
 ```
+
+---
+
+## 🤖 Message to AI Agents
+
+If you are an AI agent asked to "RUN THIS PROJECT", please follow these exact steps to ensure a smooth setup:
+
+1.  **Environment Setup**:
+    -   Check if `requirements.txt` exists.
+    -   Install dependencies: `pip install -r requirements.txt`
+
+2.  **Database & Migration**:
+    -   Ensure PostgreSQL is running.
+    -   Run migrations: `python manage.py migrate`
+
+3.  **User Creation**:
+    -   Create a superuser if one doesn't exist: `python manage.py createsuperuser` (interactive)
+    -   Or check if `create_superuser.py` exists and run it (if applicable).
+
+4.  **Running the Server**:
+    -   Start the Django server: `python manage.py runserver`
+    -   **Important**: This project uses Django Channels. If chat functionality is needed, ensure Redis is running or start it.
+
+5.  **Key File Locations**:
+    -   Settings: `hr_portal/settings.py`
+    -   URLs: `hr_portal/urls.py`
+    -   Apps: `apps/` directory (contains all feature modules)
+
+6.  **Common Issues**:
+    -   If you see `TemplateDoesNotExist`, check `templates/` directory and app-specific template folders.
+    -   If permission errors occur, ensure the user has the correct Role assigned via Admin panel (`/admin/`).
 
 ---
 

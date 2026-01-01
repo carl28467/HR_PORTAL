@@ -5,6 +5,8 @@ from apps.projects.models import Project, Task, ProjectMember
 from apps.clients.services import ClientService
 from apps.projects.services import ProjectService
 from .models import CalendarEvent, CalendarReminder
+from apps.teams.models import Team, TeamMember
+from apps.notifications.models import Notification
 from django.utils import timezone
 import datetime
 
@@ -17,20 +19,49 @@ class CalendarService(BaseService):
         # self.check_permission('calendar.create_event') # Disabled strictly admin check
         
         # Validate visibility rules
+        from dateutil.parser import parse
+        
+        # Parse datetimes if strings
+        if 'start_datetime' in data and isinstance(data['start_datetime'], str):
+            data['start_datetime'] = parse(data['start_datetime'])
+        if 'end_datetime' in data and isinstance(data['end_datetime'], str):
+            data['end_datetime'] = parse(data['end_datetime'])
+            
         visibility = data.get('visibility', CalendarEvent.Visibility.PRIVATE)
         related_client = data.get('related_client')
         related_project = data.get('related_project')
+        related_team = data.get('related_team')
+
+        # Resolve IDs to instances
+        if related_team and not isinstance(related_team, Team):
+            try:
+                related_team = Team.objects.get(pk=related_team)
+                data['related_team'] = related_team
+            except Team.DoesNotExist:
+                raise ValidationError("Invalid Team ID.")
+        elif not related_team:
+             data['related_team'] = None
+
+        if related_project and not isinstance(related_project, Project):
+             # Ensure we have Project model or use service? Project is imported.
+             try:
+                 related_project = Project.objects.get(pk=related_project)
+                 data['related_project'] = related_project
+             except Project.DoesNotExist:
+                 raise ValidationError("Invalid Project ID.")
+        elif not related_project:
+            data['related_project'] = None
 
         if visibility == CalendarEvent.Visibility.CLIENT and not related_client:
             raise ValidationError("Client context required for Client visibility.")
 
-        if visibility == CalendarEvent.Visibility.TEAM and not related_project:
-            # Maybe restrict TEAM event to require a project context? 
-            # Or is it general team? User prompt says "Share events with: Team members".
-            # Usually implies Project Team. Let's assume project context is best for now 
-            # or maybe allow general team if we had a specific Team model, but we have ProjectMember.
-            # User prompt says "related_project (nullable FK)".
-            pass
+        if related_client == "":
+            data['related_client'] = None
+            related_client = None
+            raise ValidationError("Client context required for Client visibility.")
+
+        if visibility == CalendarEvent.Visibility.TEAM and not related_team:
+            raise ValidationError("Team context required for Team visibility.")
 
         # Check permission to share with client/project
         if related_client:
@@ -43,15 +74,95 @@ class CalendarService(BaseService):
              if not project_service.get_visible_projects().filter(pk=related_project.pk).exists():
                  raise PermissionDenied("Cannot attach event to a project you cannot access.")
 
+        if related_team:
+             if not TeamMember.objects.filter(team=related_team, user=self.actor).exists():
+                 raise PermissionDenied("Cannot attach event to a team you are not a member of.")
+
         event = CalendarEvent.objects.create(created_by=self.actor, **data)
+
+        # Send Notifications for TEAM visibility
+        if visibility == CalendarEvent.Visibility.TEAM and related_team:
+            members = TeamMember.objects.filter(team=related_team).exclude(user=self.actor)
+            for member in members:
+                Notification.objects.create(
+                    recipient=member.user,
+                    title=f"New Team Event: {event.title}",
+                    message=f"{self.actor.get_full_name()} created a new event for team {related_team.name} on {event.start_datetime.strftime('%Y-%m-%d %H:%M')}.",
+                    notification_type='INFO',
+                    link=f"/calendar/full/" # Link to calendar
+                )
         return event
 
     def update_event(self, event_id, data):
         event = self.get_event(event_id)
         
         # Only creator or Admin can edit
+        # Only creator or Admin can edit
         if event.created_by != self.actor and not self.actor.has_app_permission('calendar.admin_edit'):
             raise PermissionDenied("You can only edit your own events.")
+
+        # Resolve IDs to instances
+        if 'related_team' in data:
+            related_team = data['related_team']
+            if related_team and not isinstance(related_team, Team):
+                try:
+                    data['related_team'] = Team.objects.get(pk=related_team)
+                except Team.DoesNotExist:
+                    raise ValidationError("Invalid Team ID.")
+            elif not related_team: # Handle empty/None
+                data['related_team'] = None
+
+        if 'related_project' in data:
+            related_project = data['related_project']
+            if related_project and not isinstance(related_project, Project):
+                try:
+                    data['related_project'] = Project.objects.get(pk=related_project)
+                except Project.DoesNotExist:
+                     raise ValidationError("Invalid Project ID.")
+            elif not related_project:
+                data['related_project'] = None
+
+        if 'related_client' in data:
+             related_client = data['related_client']
+             # Check for empty string or None
+             if not related_client:
+                 data['related_client'] = None
+             elif not isinstance(related_client, Client):
+                 # We need to import Client or rely on what's available. 
+                 # Client is imported at top? Yes 'from apps.clients.models import Client'
+                 # But wait, imports in view_file showed 'from apps.clients.models import Client' at line 5 of models.py? 
+                 # Let's check imports in services.py. 
+                 # line 5: from apps.clients.services import ClientService
+                 # It doesn't seem to import Client model directly. 
+                 # Let's verify imports or import it local.
+                 pass
+        
+        # Checking imports in services.py from previous view_file:
+        # 1: ...
+        # 4: from apps.projects.models import Project, Task, ProjectMember
+        # 5: from apps.clients.services import ClientService
+        # ...
+        # 8: from apps.teams.models import Team, TeamMember
+        
+        # Missing Client model import. I should just import it.
+        from apps.clients.models import Client
+
+        if 'related_client' in data:
+            related_client = data['related_client']
+            if related_client and not isinstance(related_client, Client):
+                 try:
+                     data['related_client'] = Client.objects.get(pk=related_client)
+                 except Client.DoesNotExist:
+                     raise ValidationError("Invalid Client ID.")
+            elif not related_client:
+                data['related_client'] = None
+
+        # Parse datetimes if strings (just in case)
+        from dateutil.parser import parse
+        if 'start_datetime' in data and isinstance(data['start_datetime'], str):
+            data['start_datetime'] = parse(data['start_datetime'])
+        if 'end_datetime' in data and isinstance(data['end_datetime'], str):
+            data['end_datetime'] = parse(data['end_datetime'])
 
         for key, value in data.items():
             setattr(event, key, value)
@@ -83,11 +194,17 @@ class CalendarService(BaseService):
         
         # Let's start with events created by user
         events_q = Q(created_by=user)
+        # Also include events where user is the assignee of the related task
+        events_q |= Q(related_task__assigned_to=user)
         
         # Team visibility: If user is member of related_project
         # Get projects user is member of
         project_ids = ProjectMember.objects.filter(user=user).values_list('project_id', flat=True)
         events_q |= Q(visibility=CalendarEvent.Visibility.TEAM, related_project__in=project_ids)
+
+        # Team visibility (New): If user is member of related_team
+        team_ids = TeamMember.objects.filter(user=user).values_list('team_id', flat=True)
+        events_q |= Q(visibility=CalendarEvent.Visibility.TEAM, related_team__in=team_ids)
         
         # Client visibility: If user has access to client
         # This might be expensive to query all clients? 
@@ -138,6 +255,8 @@ class CalendarService(BaseService):
         # If TEAM -> check project membership
         if event.visibility == CalendarEvent.Visibility.TEAM:
             if event.related_project and ProjectMember.objects.filter(project=event.related_project, user=self.actor).exists():
+                return event
+            if event.related_team and TeamMember.objects.filter(team=event.related_team, user=self.actor).exists():
                 return event
                 
         # If CLIENT -> check client access
@@ -249,12 +368,14 @@ class CalendarSyncService:
     Service to sync Tasks to CalendarEvents.
     """
     @staticmethod
+    @staticmethod
     def sync_task_event(task):
         """
         Syncs a Task to a CalendarEvent.
         Rules:
         - If task has deadline AND assigned_to -> Create/Update Event.
-        - Event owner = assigned_to.
+        - Event owner = task.created_by.
+        - Assignee sees it via related_task logic.
         - Date = deadline.
         - If no deadline or no assignee -> Delete Event.
         """
@@ -279,13 +400,8 @@ class CalendarSyncService:
                 'description': f"Task deadline for {task.title}. Priority: {task.priority}",
                 'start_datetime': start,
                 'end_datetime': end,
-                'created_by': task.assigned_to, # "Owner = assigned employee"
-                'visibility': CalendarEvent.Visibility.PRIVATE, # Private? Or Project? 
-                # "Task assignment does NOT grant visibility". 
-                # If we make it TEAM, others in project see it? "Calendar mirrors deadlines, never controls tasks".
-                # If we make it PRIVATE, only assignee checks.
-                # User didn't specify visibility, but "owner = assigned".
-                # Let's default to PRIVATE unless specified.
+                'created_by': task.created_by, # Use Task creator as Event creator
+                'visibility': CalendarEvent.Visibility.PRIVATE, 
                 'related_project': task.project,
                 'related_client': task.project.client
             }

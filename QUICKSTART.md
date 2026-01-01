@@ -38,9 +38,6 @@ python manage.py migrate
 # Create superuser
 python manage.py createsuperuser
 
-# Initialize system data
-python setup_permissions.py
-
 # Start Redis (in separate terminal)
 redis-server
 
@@ -190,38 +187,14 @@ HR_3/
 
 ## 🧪 Verification Scripts
 
-Test system functionality with these scripts:
+Test system functionality via Django shell or specific app tests.
 
 ```powershell
-# Verify leave management
-python verify_leave_requests.py
+# Run tests
+python manage.py test
 
-# Verify project-team allocation
-python verify_project_team_allocation.py
-
-# Verify calendar integration
-python verify_calendar.py
-
-# Verify knowledge base
-python verify_knowledge_base.py
-
-# Check roles and permissions
-python check_role_perms.py
-
-# Debug permissions
-python debug_permissions.py
-
-# Debug task assignment
-python debug_task_assignee.py
-
-# Verify announcements
-python verify_announcements.py
-
-# Verify timecards
-python verify_timecards.py
-
-# Verify phase 4 UI
-python verify_phase4_ui.py
+# Check for issues
+python manage.py check
 ```
 
 ---

@@ -20,63 +20,110 @@
 </div>
 
 <!-- Create Event Modal -->
-<div class="modal fade" id="createEventModal" tabindex="-1">
-    <div class="modal-dialog">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h5 class="modal-title">Create New Event</h5>
-                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+<!-- Create Event Modal (Premium Design) -->
+<div class="modal fade" id="createEventModal" tabindex="-1" data-bs-backdrop="static" data-bs-keyboard="false">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow-lg" style="border-radius: 16px; overflow: hidden;">
+            <div class="modal-header border-0 pb-0"
+                style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 24px;">
+                <div>
+                    <h5 class="modal-title fw-bold" style="font-size: 1.25rem;" id="createModalTitle">Create New Event
+                    </h5>
+                    <p class="mb-0 opacity-75" style="font-size: 0.875rem;">Schedule a meeting, deadline, or reminder.
+                    </p>
+                </div>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"
+                    aria-label="Close"></button>
             </div>
-            <div class="modal-body">
+            <div class="modal-body p-4" style="background-color: #f8f9fa;">
                 <form id="createEventForm">
+                    <input type="hidden" id="eventId">
                     <div class="mb-3">
-                        <label class="form-label">Title</label>
-                        <input type="text" class="form-control" id="eventTitle" required>
+                        <label class="form-label text-uppercase fw-bold text-muted" style="font-size: 0.75rem;">Event
+                            Title</label>
+                        <input type="text" class="form-control form-control-lg border-0 shadow-sm" id="eventTitle"
+                            placeholder="e.g., Team Sync" required style="border-radius: 8px;">
                     </div>
+
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label text-uppercase fw-bold text-muted"
+                                style="font-size: 0.75rem;">Start Date</label>
+                            <input type="datetime-local" class="form-control border-0 shadow-sm" id="eventStart"
+                                required style="border-radius: 8px;">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label text-uppercase fw-bold text-muted" style="font-size: 0.75rem;">End
+                                Date</label>
+                            <input type="datetime-local" class="form-control border-0 shadow-sm" id="eventEnd"
+                                style="border-radius: 8px;">
+                        </div>
+                    </div>
+
+                    <div class="d-flex align-items-center mb-3 p-2 bg-white rounded shadow-sm">
+                        <div class="form-check form-switch ms-2">
+                            <input class="form-check-input" type="checkbox" id="eventAllDay" checked>
+                            <label class="form-check-label fw-semibold" for="eventAllDay">All Day Event</label>
+                        </div>
+                    </div>
+
                     <div class="mb-3">
-                        <label class="form-label">Date (Start)</label>
-                        <input type="datetime-local" class="form-control" id="eventStart" required>
-                    </div>
-                    <div class="mb-3">
-                        <label class="form-label">Date (End)</label>
-                        <input type="datetime-local" class="form-control" id="eventEnd">
-                    </div>
-                    <div class="mb-3 form-check">
-                        <input type="checkbox" class="form-check-input" id="eventAllDay" checked>
-                        <label class="form-check-label">All Day</label>
-                    </div>
-                    <div class="mb-3">
-                        <label class="form-label">Visibility</label>
-                        <select class="form-select" id="eventVisibility">
-                            <option value="private">Private</option>
-                            <option value="team">Team (Project)</option>
-                            <option value="client">Client</option>
+                        <label class="form-label text-uppercase fw-bold text-muted"
+                            style="font-size: 0.75rem;">Visibility</label>
+                        <select class="form-select border-0 shadow-sm" id="eventVisibility" style="border-radius: 8px;">
+                            <option value="private">🔒 Private</option>
+                            <option value="team">👥 Team</option>
+                            <option value="client">🏢 Client</option>
                         </select>
                     </div>
+
+                    <!-- Team Selection (Animated) -->
+                    <div class="mb-3" id="teamSelectionDiv" style="display: none; transition: all 0.3s ease;">
+                        <label class="form-label text-uppercase fw-bold text-primary" style="font-size: 0.75rem;">Select
+                            Team</label>
+                        <select class="form-select border-primary shadow-sm" id="eventTeam" style="border-radius: 8px;">
+                            <option value="">-- Choose a Team --</option>
+                            {% for team in user_teams %}
+                            <option value="{{ team.id }}">{{ team.name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
                     <div class="mb-3">
-                        <label class="form-label">Description</label>
-                        <textarea class="form-control" id="eventDescription"></textarea>
+                        <label class="form-label text-uppercase fw-bold text-muted"
+                            style="font-size: 0.75rem;">Description</label>
+                        <textarea class="form-control border-0 shadow-sm" id="eventDescription" rows="3"
+                            placeholder="Add details..." style="border-radius: 8px;"></textarea>
                     </div>
-                    <div class="mb-3 form-check">
-                        <input type="checkbox" class="form-check-input" id="eventRecurring">
-                        <label class="form-check-label">Recurring Task?</label>
+
+                    <div class="d-flex align-items-center mb-3 p-2 bg-white rounded shadow-sm">
+                        <div class="form-check form-switch ms-2">
+                            <input class="form-check-input" type="checkbox" id="eventRecurring">
+                            <label class="form-check-label fw-semibold" for="eventRecurring">Recurring Task?</label>
+                        </div>
                     </div>
-                    <div class="mb-3" id="recurrenceOptions" style="display: none;">
-                        <label class="form-label">Frequency</label>
-                        <select class="form-select" id="eventFrequency">
+
+                    <div class="mb-3 p-3 bg-white rounded shadow-sm border" id="recurrenceOptions"
+                        style="display: none; border-left: 4px solid #667eea !important;">
+                        <label class="form-label text-uppercase fw-bold text-muted"
+                            style="font-size: 0.75rem;">Frequency</label>
+                        <select class="form-select border-0 bg-light" id="eventFrequency" style="border-radius: 8px;">
                             <option value="daily">Daily</option>
                             <option value="weekly">Weekly</option>
                             <option value="monthly">Monthly</option>
                             <option value="yearly">Yearly</option>
                         </select>
-                        <small class="text-muted">A new task will be created automatically based on this
-                            schedule.</small>
+                        <small class="text-muted d-block mt-2" style="font-size: 0.75rem;"><i
+                                class="fas fa-info-circle me-1"></i> A new task will be created automatically.</small>
                     </div>
                 </form>
             </div>
-            <div class="modal-footer">
-                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
-                <button type="button" class="btn btn-primary" id="saveEventBtn">Save Event</button>
+            <div class="modal-footer border-0 bg-white p-3">
+                <button type="button" class="btn btn-light text-muted fw-bold rounded-pill px-4"
+                    data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-primary fw-bold rounded-pill px-4 shadow-sm" id="saveEventBtn"
+                    style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); border: none;">Save
+                    Event</button>
             </div>
         </div>
     </div>
@@ -94,19 +141,30 @@
                 <p id="detailTime"></p>
                 <p id="detailDescription"></p>
                 <p><strong>Visibility:</strong> <span id="detailVisibility"></span></p>
+                <p><strong>Created By:</strong> <span id="detailCreator"></span></p>
             </div>
             <div class="modal-footer">
+                <button type="button" class="btn btn-danger me-auto" id="deleteEventBtn"
+                    style="display: none;">Delete</button>
+                <button type="button" class="btn btn-primary" id="editEventBtn" style="display: none;">Edit</button>
                 <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
             </div>
         </div>
     </div>
 </div>
 
+{{ request.user.id|json_script:"user_id_data" }}
 <script>
     document.addEventListener('DOMContentLoaded', function () {
+        const CURRENT_USER_ID = JSON.parse(document.getElementById('user_id_data').textContent);
         var calendarEl = document.getElementById('calendar');
-        var createModal = new bootstrap.Modal(document.getElementById('createEventModal'));
+        var modalEl = document.getElementById('createEventModal');
+        document.body.appendChild(modalEl);
+
+        var createModal = new bootstrap.Modal(modalEl);
         var detailModal = new bootstrap.Modal(document.getElementById('eventDetailsModal'));
+
+        var selectedEvent = null;
 
         var calendar = new FullCalendar.Calendar(calendarEl, {
             initialView: 'dayGridMonth',
@@ -117,13 +175,16 @@
             },
             events: '{% url "calendar:events_api" %}',
             selectable: true,
-            editable: false, // For now
+            editable: false,
 
             dateClick: function (info) {
                 // Open Create Modal
                 document.getElementById('createEventForm').reset();
-                // Set start date from click (info.dateStr is YYYY-MM-DD)
-                // datetime-local needs YYYY-MM-DDTHH:MM
+                document.getElementById('eventId').value = '';
+                document.getElementById('createModalTitle').innerText = 'Create New Event';
+                document.getElementById('saveEventBtn').innerText = 'Save Event';
+                document.getElementById('recurrenceOptions').style.display = 'none';
+
                 var dateStr = info.dateStr;
                 if (dateStr.length === 10) dateStr += 'T09:00';
                 document.getElementById('eventStart').value = dateStr;
@@ -131,17 +192,27 @@
             },
 
             eventClick: function (info) {
-                // Show details
                 var props = info.event.extendedProps;
                 if (props.type === 'reminder') {
-                    // Maybe link to source?
                     return;
                 }
+
+                selectedEvent = info.event;
 
                 document.getElementById('detailTitle').innerText = info.event.title;
                 document.getElementById('detailTime').innerText = info.event.start.toLocaleString();
                 document.getElementById('detailDescription').innerText = props.description || 'No description';
                 document.getElementById('detailVisibility').innerText = props.visibility;
+                document.getElementById('detailCreator').innerText = props.created_by || 'Unknown';
+
+                // Show/Hide Edit/Delete buttons logic
+                // Allow edit if: (Creator is Current User) AND (It is NOT a synced task event)
+                const isTaskEvent = !!props.related_task_id;
+                const canEdit = (props.created_by_id === CURRENT_USER_ID) && !isTaskEvent;
+
+                document.getElementById('editEventBtn').style.display = canEdit ? 'block' : 'none';
+                document.getElementById('deleteEventBtn').style.display = canEdit ? 'block' : 'none';
+
                 detailModal.show();
             },
             height: 'auto',
@@ -156,32 +227,109 @@
 
         // Handle Save
         document.getElementById('saveEventBtn').addEventListener('click', function () {
+            var eventId = document.getElementById('eventId').value;
+            var url = eventId ? `/calendar/api/events/${eventId}/` : '{% url "calendar:events_api" %}';
+            var method = eventId ? 'PUT' : 'POST';
+
             var data = {
                 title: document.getElementById('eventTitle').value,
                 start: document.getElementById('eventStart').value,
                 end: document.getElementById('eventEnd').value,
                 allDay: document.getElementById('eventAllDay').checked,
                 visibility: document.getElementById('eventVisibility').value,
-                description: document.getElementById('eventDescription').value
+                description: document.getElementById('eventDescription').value,
+                team: document.getElementById('eventTeam').value
             };
 
-            if (document.getElementById('eventRecurring').checked) {
+            if (document.getElementById('eventRecurring').checked && !eventId) {
                 data.recurrence = document.getElementById('eventFrequency').value;
             }
 
-            fetch('{% url "calendar:events_api" %}', {
-                method: 'POST',
+            fetch(url, {
+                method: method,
                 headers: {
                     'Content-Type': 'application/json',
                     'X-CSRFToken': '{{ csrf_token }}'
                 },
                 body: JSON.stringify(data)
             })
-                .then(response => response.json())
-                .then(data => {
+                .then(function (response) { return response.json(); })
+                .then(function (data) {
                     if (data.status === 'success') {
                         createModal.hide();
                         calendar.refetchEvents();
+                    } else {
+                        alert('Error: ' + data.message);
+                    }
+                });
+        });
+
+        // Toggle Team Selection
+        document.getElementById('eventVisibility').addEventListener('change', function () {
+            document.getElementById('teamSelectionDiv').style.display = (this.value === 'team') ? 'block' : 'none';
+        });
+
+        // Handle Edit Button Click
+        document.getElementById('editEventBtn').addEventListener('click', function () {
+            if (!selectedEvent) return;
+
+            detailModal.hide();
+
+            // Populate form
+            document.getElementById('eventId').value = selectedEvent.id.replace('evt_', '');
+
+            document.getElementById('createModalTitle').innerText = 'Edit Event';
+            document.getElementById('saveEventBtn').innerText = 'Update Event';
+
+            document.getElementById('eventTitle').value = selectedEvent.title;
+
+            // Helper for date formatting
+            function toLocalISOString(d) {
+                if (!d) return '';
+                const offset = d.getTimezoneOffset() * 60000;
+                return (new Date(d - offset)).toISOString().slice(0, 16);
+            }
+
+            document.getElementById('eventStart').value = toLocalISOString(selectedEvent.start);
+            document.getElementById('eventEnd').value = toLocalISOString(selectedEvent.end);
+
+            document.getElementById('eventAllDay').checked = selectedEvent.allDay;
+
+            const props = selectedEvent.extendedProps;
+            document.getElementById('eventVisibility').value = props.visibility;
+            document.getElementById('eventDescription').value = props.description;
+
+            if (props.visibility === 'team') {
+                document.getElementById('teamSelectionDiv').style.display = 'block';
+                document.getElementById('eventTeam').value = props.team || '';
+            } else {
+                document.getElementById('teamSelectionDiv').style.display = 'none';
+            }
+
+            document.getElementById('eventRecurring').checked = false;
+            document.getElementById('recurrenceOptions').style.display = 'none';
+
+            createModal.show();
+        });
+
+        // Handle Delete Button Click
+        document.getElementById('deleteEventBtn').addEventListener('click', function () {
+            if (!selectedEvent) return;
+            if (!confirm("Are you sure you want to delete this event?")) return;
+
+            const eventId = selectedEvent.id.replace('evt_', '');
+
+            fetch(`/calendar/api/events/${eventId}/`, {
+                method: 'DELETE',
+                headers: {
+                    'X-CSRFToken': '{{ csrf_token }}'
+                }
+            })
+                .then(function (response) { return response.json(); })
+                .then(function (data) {
+                    if (data.status === 'success') {
+                        detailModal.hide();
+                        calendar.getEventById(selectedEvent.id).remove();
                     } else {
                         alert('Error: ' + data.message);
                     }

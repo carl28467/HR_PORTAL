@@ -7,6 +7,13 @@ from .services import CalendarService
 class CalendarView(LoginRequiredMixin, TemplateView):
     template_name = 'calendar/full_calendar.html'
 
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        # Pass user's teams for the dropdown
+        from apps.teams.models import TeamMember
+        context['user_teams'] = [tm.team for tm in TeamMember.objects.filter(user=self.request.user)]
+        return context
+
 class CalendarEventsApiView(LoginRequiredMixin, View):
     def get(self, request):
         # Trigger Recurrence Check
@@ -51,12 +58,17 @@ class CalendarEventsApiView(LoginRequiredMixin, View):
                 'id': f'evt_{event.id}',
                 'title': event.title,
                 'start': event.start_datetime.isoformat(),
-                'end': event.end_datetime.isoformat(),
+                'end': event.end_datetime.isoformat() if event.end_datetime else None,
+                'allDay': event.is_all_day,
                 'color': color,
                 'extendedProps': {
                     'description': event.description,
                     'visibility': event.visibility,
-                    'type': 'event'
+                    'type': 'event',
+                    'created_by': event.created_by.get_full_name() if event.created_by else 'Unknown',
+                    'created_by_id': event.created_by.id if event.created_by else None,
+                    'team': event.related_team.id if event.related_team else None,
+                    'related_task_id': event.related_task.id if event.related_task else None
                 }
             })
             
@@ -102,7 +114,8 @@ class CalendarEventsApiView(LoginRequiredMixin, View):
                 'is_all_day': data.get('allDay', False),
                 'description': data.get('description', ''),
                 'visibility': data.get('visibility', 'private'), # 'private', 'team', 'client'
-                # 'related_project': ID, 'related_client': ID
+                'related_project': data.get('project_id'), # Map frontend 'project_id' to backend 'related_project'
+                'related_team': data.get('team'), # Map frontend 'team' ID to backend 'related_team'
             }
             
             # Simple handling for now - assuming private or simple context
@@ -152,5 +165,42 @@ class CalendarEventsApiView(LoginRequiredMixin, View):
             event = service.create_event(event_data)
             
             return JsonResponse({'status': 'success', 'id': event.id})
+        except Exception as e:
+            return JsonResponse({'status': 'error', 'message': str(e)}, status=400)
+
+
+class CalendarEventDetailApiView(LoginRequiredMixin, View):
+    def put(self, request, event_id):
+        import json
+        from .services import CalendarService
+        data = json.loads(request.body)
+        service = CalendarService(request.user)
+
+        try:
+            event_data = {
+                'title': data.get('title'),
+                'start_datetime': data.get('start'),
+                'end_datetime': data.get('end'),
+                'is_all_day': data.get('allDay', False),
+                'description': data.get('description', ''),
+                'visibility': data.get('visibility', 'private'),
+                'related_team': data.get('team'),
+            }
+            # Remove keys with None values to avoid overwriting with None if not intended
+            # Actually, update_event expects the fields to update.
+            # We should probably filter out Keys that are not present if we were doing Partial update (PATCH).
+            # But this is PUT (usually full replacement), but here we just pass what we have.
+            
+            service.update_event(event_id, event_data)
+            return JsonResponse({'status': 'success'})
+        except Exception as e:
+            return JsonResponse({'status': 'error', 'message': str(e)}, status=400)
+
+    def delete(self, request, event_id):
+        from .services import CalendarService
+        service = CalendarService(request.user)
+        try:
+            service.delete_event(event_id)
+            return JsonResponse({'status': 'success'})
         except Exception as e:
             return JsonResponse({'status': 'error', 'message': str(e)}, status=400)

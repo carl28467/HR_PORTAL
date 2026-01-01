@@ -115,8 +115,7 @@
                         <div>
                             <strong>{{ member.user.get_full_name|default:member.user.email }}</strong><br>
                             <span
-                                class="badge {% if member.role == 'LEAD' %}bg-primary{% else %}bg-secondary{% endif %}">{{
-                                member.get_role_display }}</span>
+                                class="badge {% if member.role == 'LEAD' %}bg-primary{% else %}bg-secondary{% endif %}">{{ member.get_role_display }}</span>
                         </div>
                     </div>
                 </div>

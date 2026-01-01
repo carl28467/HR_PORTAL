@@ -45,6 +45,14 @@ class CalendarEvent(TimeStampedModel):
         related_name='calendar_events'
     )
 
+    related_team = models.ForeignKey(
+        'teams.Team',
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name='calendar_events'
+    )
+
     # Added to support Task Sync
     related_task = models.ForeignKey(
         'projects.Task',
