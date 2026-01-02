@@ -152,13 +152,20 @@
 
             <ul class="article-list">
                 {% for article in category.articles.all %}
-                {% if article.status == 'PUBLISHED' and article.visible_to_clients %}
+                {% if article.status == 'PUBLISHED' %}
+                {% if article.visible_to_clients or user.is_superuser or user.is_staff or user.employee_id %}
                 <li class="article-item">
                     <a href="{% url 'knowledge_base:article_detail' article.pk %}" class="article-link">
                         <i class="far fa-file-alt article-icon"></i>
-                        <span class="text-truncate">{{ article.title }}</span>
+                        <span class="text-truncate">
+                            {{ article.title }}
+                            {% if not article.visible_to_clients %}
+                            <span class="badge bg-warning text-dark ms-2" style="font-size: 0.7em;">Internal Only</span>
+                            {% endif %}
+                        </span>
                     </a>
                 </li>
+                {% endif %}
                 {% endif %}
                 {% empty %}
                 <li class="p-3 text-muted text-center small italic">No articles yet.</li>

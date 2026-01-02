@@ -101,3 +101,41 @@ class AdminLeaveOverviewView(LoginRequiredMixin, PermissionRequiredMixin, ListVi
         context['employee_data'] = employee_data
         context['year'] = year
         return context
+
+class UserLeaveAllocationUpdateView(LoginRequiredMixin, PermissionRequiredMixin, UpdateView):
+    model = UserLeaveAllocation
+    fields = ['allocated_days', 'carried_forward_days']
+    template_name = 'leaves/admin/allocation_form.html'
+    success_url = reverse_lazy('leaves:admin_allocations')
+    permission_required = 'leave.manage_types'
+    
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context['title'] = f"Edit Allocation: {self.object.user} - {self.object.leave_type} ({self.object.year})"
+        return context
+
+from .forms import LeavePolicyForm
+
+class LeavePolicyCreateView(LoginRequiredMixin, PermissionRequiredMixin, CreateView):
+    model = LeavePolicy
+    form_class = LeavePolicyForm
+    template_name = 'leaves/admin/policy_form.html'
+    success_url = reverse_lazy('leaves:admin_policies')
+    permission_required = 'leave.manage_types'
+    
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context['title'] = "Add Leave Policy"
+        return context
+
+class LeavePolicyUpdateView(LoginRequiredMixin, PermissionRequiredMixin, UpdateView):
+    model = LeavePolicy
+    form_class = LeavePolicyForm
+    template_name = 'leaves/admin/policy_form.html'
+    success_url = reverse_lazy('leaves:admin_policies')
+    permission_required = 'leave.manage_types'
+    
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context['title'] = "Edit Leave Policy"
+        return context

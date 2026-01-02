@@ -104,17 +104,53 @@
                 {{ article.content|linebreaks }}
             </div>
 
-            <div class="feedback-section">
-                <p class="text-muted mb-3">Was this article helpful?</p>
-                <div class="btn-group" role="group">
-                    <button type="button" class="btn btn-outline-success btn-sm px-3 rounded-pill me-2">
+            <div class="feedback-section" id="feedback-section">
+                <p class="text-muted mb-3" id="feedback-title">Was this article helpful?</p>
+                <div class="btn-group" role="group" id="feedback-buttons">
+                    <button type="button" class="btn btn-outline-success btn-sm px-3 rounded-pill me-2"
+                        onclick="submitFeedback('yes')">
                         <i class="far fa-thumbs-up me-1"></i> Yes
                     </button>
-                    <button type="button" class="btn btn-outline-secondary btn-sm px-3 rounded-pill">
+                    <button type="button" class="btn btn-outline-secondary btn-sm px-3 rounded-pill"
+                        onclick="submitFeedback('no')">
                         <i class="far fa-thumbs-down me-1"></i> No
                     </button>
                 </div>
+                <div id="feedback-thank-you" class="d-none">
+                    <p class="text-success mb-0"><i class="fas fa-check-circle me-1"></i> Thank you for your feedback!
+                    </p>
+                </div>
             </div>
+
+            <script>
+                function submitFeedback(vote) {
+                    const url = "{% url 'knowledge_base:article_feedback' article.pk %}";
+                    const csrfToken = "{{ csrf_token }}";
+
+                    fetch(url, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'X-CSRFToken': csrfToken
+                        },
+                        body: JSON.stringify({ vote: vote })
+                    })
+                        .then(response => response.json())
+                        .then(data => {
+                            if (data.status === 'success') {
+                                document.getElementById('feedback-buttons').classList.add('d-none');
+                                document.getElementById('feedback-title').classList.add('d-none');
+                                document.getElementById('feedback-thank-you').classList.remove('d-none');
+                            } else {
+                                alert('Something went wrong. Please try again.');
+                            }
+                        })
+                        .catch(error => {
+                            console.error('Error:', error);
+                            alert('Something went wrong. Please try again.');
+                        });
+                }
+            </script>
         </div>
     </div>
 </div>

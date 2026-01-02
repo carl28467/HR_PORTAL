@@ -1,0 +1,10 @@
+Role Name                      | System     | Users      | History   
+----------------------------------------------------------------------
+DevOps Engineer                | False      | 0          | 0         
+Finance Manager                | False      | 0          | 0         
+Intern                         | False      | 0          | 0         
+Junior Developer               | False      | 0          | 0         
+Project Manager                | False      | 0          | 0         
+Senior Developer               | False      | 0          | 0         
+Tester                         | False      | 0          | 0         
+UI/UX Designer                 | False      | 0          | 0         

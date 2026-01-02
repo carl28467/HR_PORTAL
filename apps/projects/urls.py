@@ -5,6 +5,7 @@ app_name = 'projects'
 
 urlpatterns = [
     path('', views.ProjectListView.as_view(), name='list'),
+    path('create/', views.ProjectCreateView.as_view(), name='create'),
     path('my-tasks/', views.MyTaskListView.as_view(), name='my_tasks'),
     path('<int:pk>/', views.ProjectDetailView.as_view(), name='detail'),
     path('tasks/create/', views.TaskCreateView.as_view(), name='task_create'),

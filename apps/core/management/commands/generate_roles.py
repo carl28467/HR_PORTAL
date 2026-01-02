@@ -7,11 +7,6 @@ class Command(BaseCommand):
     def handle(self, *args, **options):
         roles = [
             {
-                'name': 'Employee',
-                'description': 'Standard employee role with access to personal dashboard and basic features.',
-                'is_system_role': True
-            },
-            {
                 'name': 'Project Manager',
                 'description': 'Manages projects, tasks, and team assignments.',
                 'is_system_role': False

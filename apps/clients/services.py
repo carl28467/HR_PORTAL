@@ -8,14 +8,49 @@ from apps.audit.models import AuditLog
 class ClientService(BaseService):
     def create_client(self, data):
         self.check_permission('client.create')
-        client = Client.objects.create(**data)
-        AuditLog.objects.create(
-                actor=self.actor,
-                action='CREATE',
-                target_model='Client',
-                target_id=str(client.id),
-                changes=data
-        )
+        
+        # Extract user data if present
+        password = data.pop('password', None)
+        password_confirm = data.pop('password_confirm', None) 
+        
+        with transaction.atomic():
+            client = Client.objects.create(**data)
+            AuditLog.objects.create(
+                    actor=self.actor,
+                    action='CREATE',
+                    target_model='Client',
+                    target_id=str(client.id),
+                    changes=data
+            )
+            
+            # Create user if password provided and email exists
+            if password and client.contact_email:
+                from django.contrib.auth import get_user_model
+                User = get_user_model()
+                
+                # Check if user already exists
+                if not User.objects.filter(email=client.contact_email).exists():
+                    # Get names from client name or use placeholder
+                    first_name = client.name
+                    last_name = "Client"
+                    
+                    user = User.objects.create_user(
+                        username=client.contact_email,
+                        email=client.contact_email,
+                        password=password,
+                        first_name=first_name,
+                        last_name=last_name,
+                        phone_number=client.contact_phone
+                    )
+                    
+                    # Assign Viewer role (handled by assign_user, but we do it manually to ensure 'Client' role)
+                    self.assign_user(client.id, user.id, ClientMember.Role.OWNER)
+                    
+                    # Assign 'Client' system role
+                    from apps.core.models import Role
+                    client_role, _ = Role.objects.get_or_create(name="Client", defaults={'description': 'External Client User'})
+                    user.roles.add(client_role)
+        
         return client
 
     def update_client(self, client_id, data):

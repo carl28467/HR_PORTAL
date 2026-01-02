@@ -4,7 +4,8 @@ from django.urls import reverse_lazy, reverse
 from django.shortcuts import get_object_or_404, redirect
 from .services import ProjectService, TaskService
 from .models import Task, Project, ProjectProposal
-from .forms import TaskForm, ProjectTeamAllocationForm, ProjectProposalForm, TaskCommentForm
+from .models import Task, Project, ProjectProposal
+from .forms import TaskForm, ProjectTeamAllocationForm, ProjectProposalForm, TaskCommentForm, ProjectForm
 from apps.teams.services import TeamService
 from django.contrib import messages
 from django.core.exceptions import PermissionDenied, ObjectDoesNotExist
@@ -22,6 +23,22 @@ class ProjectListView(LoginRequiredMixin, ListView):
         context = super().get_context_data(**kwargs)
         context['can_create_project'] = self.request.user.has_perm('project.create')
         return context
+
+class ProjectCreateView(LoginRequiredMixin, CreateView):
+    model = Project
+    form_class = ProjectForm
+    template_name = "projects/project_form.html"
+    success_url = reverse_lazy('projects:list')
+
+    def dispatch(self, request, *args, **kwargs):
+        if not (request.user.has_perm('projects.add_project') or request.user.is_superuser or request.user.is_staff):
+            raise PermissionDenied("You do not have permission to create projects.")
+        return super().dispatch(request, *args, **kwargs)
+
+    def form_valid(self, form):
+        form.instance.created_by = self.request.user
+        messages.success(self.request, f"Project '{form.instance.name}' created successfully.")
+        return super().form_valid(form)
 
 class MyTaskListView(LoginRequiredMixin, ListView):
     template_name = "projects/my_task_list.html"

@@ -5,7 +5,64 @@ from django.db import transaction
 
 User = get_user_model()
 
+from crispy_forms.helper import FormHelper
+from crispy_forms.layout import Layout, Row, Column, Submit, HTML, Fieldset
+
 class ClientForm(forms.ModelForm):
+    password = forms.CharField(
+        widget=forms.PasswordInput(attrs={'placeholder': 'Leave blank to skip user creation'}),
+        required=False,
+        label="Portal Password"
+    )
+    password_confirm = forms.CharField(
+        widget=forms.PasswordInput(attrs={'placeholder': 'Confirm Password'}),
+        required=False,
+        label="Confirm Password"
+    )
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.helper = FormHelper()
+        self.helper.form_tag = False
+        self.helper.layout = Layout(
+            Row(
+                Column('name', css_class='form-group col-md-12 mb-3'),
+            ),
+            Row(
+                Column('contact_email', css_class='form-group col-md-6 mb-3'),
+                Column('contact_phone', css_class='form-group col-md-6 mb-3'),
+            ),
+            Row(
+                Column('notes', css_class='form-group col-md-12 mb-3'),
+            ),
+            Row(
+                Column('status', css_class='form-group col-md-6 mb-3'),
+            ),
+            HTML("<hr class='my-4'>"),
+            Fieldset(
+                'Client Portal Access',
+                HTML("<p class='text-muted small mb-3'>Create a user account for this client to access the portal using the contact email.</p>"),
+                Row(
+                    Column('password', css_class='form-group col-md-6 mb-3'),
+                    Column('password_confirm', css_class='form-group col-md-6 mb-3'),
+                ),
+            )
+        )
+
+    def clean(self):
+        cleaned_data = super().clean()
+        password = cleaned_data.get("password")
+        password_confirm = cleaned_data.get("password_confirm")
+        contact_email = cleaned_data.get("contact_email")
+
+        if password:
+            if not contact_email:
+                self.add_error('contact_email', "Contact email is required to create a user account.")
+            if password != password_confirm:
+                self.add_error('password_confirm', "Passwords do not match.")
+        
+        return cleaned_data
+
     class Meta:
         model = Client
         fields = ['name', 'contact_email', 'contact_phone', 'notes', 'status']

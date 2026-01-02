@@ -11,7 +11,10 @@ urlpatterns = [
     
     # Admin/HR Views
     path('admin/policies/', views_admin.LeavePolicyListView.as_view(), name='admin_policies'),
+    path('admin/policies/add/', views_admin.LeavePolicyCreateView.as_view(), name='admin_policy_add'),
+    path('admin/policies/<int:pk>/edit/', views_admin.LeavePolicyUpdateView.as_view(), name='admin_policy_edit'),
     path('admin/allocations/', views_admin.UserLeaveAllocationListView.as_view(), name='admin_allocations'),
+    path('admin/allocations/<int:pk>/edit/', views_admin.UserLeaveAllocationUpdateView.as_view(), name='admin_allocation_edit'),
     path('admin/allocations/generate/', views_admin.GenerateAllocationsView.as_view(), name='generate_allocations'),
     path('admin/overview/', views_admin.AdminLeaveOverviewView.as_view(), name='admin_overview'),
 ]

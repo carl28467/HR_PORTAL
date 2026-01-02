@@ -217,3 +217,21 @@ class TaskCommentForm(forms.ModelForm):
         if not body and not attachments:
             raise forms.ValidationError(_("Please enter a comment or attach a file."))
         return cleaned_data
+
+class ProjectForm(forms.ModelForm):
+    class Meta:
+        model = Project
+        fields = ['name', 'client', 'description', 'start_date', 'end_date', 'assigned_team']
+        widgets = {
+            'description': forms.Textarea(attrs={'rows': 3}),
+            'start_date': forms.DateInput(attrs={'type': 'date'}),
+            'end_date': forms.DateInput(attrs={'type': 'date'}),
+        }
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        # Filter clients to only show active ones
+        from apps.clients.models import Client
+        self.fields['client'].queryset = Client.objects.filter(status=Client.Status.ACTIVE)
+        self.fields['assigned_team'].required = False
+

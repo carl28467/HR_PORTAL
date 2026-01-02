@@ -56,13 +56,21 @@
                         </td>
                         <td class="text-muted">{{ employee.email }}</td>
                         <td>
+                            {% if employee.is_superuser %}
+                            <span
+                                class="badge bg-danger-subtle text-danger border border-danger-subtle rounded-pill fw-normal">
+                                System Admin
+                            </span>
+                            {% endif %}
                             {% for role in employee.roles.all %}
                             <span
                                 class="badge bg-secondary-subtle text-secondary border border-secondary-subtle rounded-pill fw-normal">
                                 {{ role.name }}
                             </span>
                             {% empty %}
+                            {% if not employee.is_superuser and not employee.is_staff %}
                             <span class="text-muted small">-</span>
+                            {% endif %}
                             {% endfor %}
                         </td>
                         <td>
@@ -89,8 +97,12 @@
                         </td>
                         <td class="text-end pe-4">
                             <a href="{% url 'accounts:employee_update' employee.pk %}"
-                                class="btn btn-outline-secondary btn-sm rounded-pill" title="Edit">
+                                class="btn btn-outline-secondary btn-sm rounded-pill me-1" title="Edit">
                                 <i class="fas fa-pen small"></i>
+                            </a>
+                            <a href="{% url 'accounts:employee_delete' employee.pk %}"
+                                class="btn btn-outline-danger btn-sm rounded-pill" title="Delete">
+                                <i class="fas fa-trash small"></i>
                             </a>
                         </td>
                     </tr>

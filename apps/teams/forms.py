@@ -43,8 +43,8 @@ class TeamForm(forms.ModelForm):
         
         assigned_user_ids = TeamMember.objects.values_list('user_id', flat=True)
         
-        # Determine available users (Active + Not in any team)
-        available_users = User.objects.filter(is_active=True).exclude(id__in=assigned_user_ids).prefetch_related('roles')
+        # Determine available users (Active + Not in any team + Not Client + Not Admin)
+        available_users = User.objects.filter(is_active=True).exclude(id__in=assigned_user_ids).exclude(roles__name='Client').exclude(is_superuser=True).prefetch_related('roles')
 
         # If we ARE editing (instance exists), we might want to include current members?
         # But this form handles 'Initial' members. 
@@ -58,7 +58,7 @@ class TeamForm(forms.ModelForm):
 
 class TeamMemberForm(forms.Form):
     user = EmployeeChoiceField(
-        queryset=User.objects.filter(is_active=True).prefetch_related('roles'), 
+        queryset=User.objects.filter(is_active=True).exclude(roles__name='Client').exclude(is_superuser=True).prefetch_related('roles'), 
         label="Select Employee"
     )
     role = forms.ChoiceField(choices=TeamMember.Role.choices, label="Role")

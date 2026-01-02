@@ -4,6 +4,8 @@ from django.conf import settings
 from django.contrib.auth import get_user_model
 from apps.core.models import Role
 from apps.teams.models import Team
+from django_recaptcha.fields import ReCaptchaField
+from django_recaptcha.widgets import ReCaptchaV2Checkbox
 
 User = get_user_model()
 
@@ -11,17 +13,11 @@ class LoginForm(AuthenticationForm):
     """
     Custom Login Form with optional Recaptcha placeholder.
     """
+    captcha = ReCaptchaField(widget=ReCaptchaV2Checkbox)
+    
     def clean(self):
         cleaned_data = super().clean()
-        # Placeholder for Recaptcha validation
-        # recaptcha_response = self.context.get('request').POST.get('g-recaptcha-response')
-        # if not self.verify_recaptcha(recaptcha_response):
-        #     raise forms.ValidationError("Invalid CAPTCHA")
         return cleaned_data
-
-    def verify_recaptcha(self, token):
-        # TODO: Implement actual verification with settings.RECAPTCHA_SECRET_KEY
-        return True
 
 class CustomPasswordResetForm(PasswordResetForm):
     """
@@ -38,8 +34,7 @@ class EmployeeCreationForm(forms.Form):
     address = forms.CharField(widget=forms.Textarea(attrs={'rows': 3}), required=False)
     avatar = forms.ImageField(required=False, label="Profile Photo")
     password = forms.CharField(widget=forms.PasswordInput)
-    role = forms.ModelChoiceField(queryset=Role.objects.all(), required=False, label="Assign Role")
-    reports_to = forms.ModelChoiceField(queryset=User.objects.all(), required=False, label="Reports To (Supervisor)")
+    role = forms.ModelChoiceField(queryset=Role.objects.exclude(name='Client'), required=False, label="Assign Role")
 
     def clean_email(self):
         email = self.cleaned_data.get('email')
@@ -54,6 +49,5 @@ class EmployeeUpdateForm(forms.Form):
     phone_number = forms.CharField(required=False, label="Contact Number")
     address = forms.CharField(widget=forms.Textarea(attrs={'rows': 3}), required=False)
     avatar = forms.ImageField(required=False, label="Profile Photo")
-    role = forms.ModelChoiceField(queryset=Role.objects.all(), required=False)
+    role = forms.ModelChoiceField(queryset=Role.objects.exclude(name='Client'), required=False)
     is_active = forms.BooleanField(required=False, label="Active Account")
-    reports_to = forms.ModelChoiceField(queryset=User.objects.all(), required=False, label="Reports To (Supervisor)")

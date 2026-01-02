@@ -17,6 +17,7 @@ class ClientCreateView(LoginRequiredMixin, CreateView):
         service = ClientService(self.request.user)
         try:
             # We use service to ensure audit logging / permission checking
+            # Passing full cleaned_data so service can handle user creation if passwords provided
             self.object = service.create_client(form.cleaned_data)
             messages.success(self.request, "Client created successfully.")
             return redirect(self.get_success_url())

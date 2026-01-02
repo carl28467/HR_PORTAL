@@ -184,6 +184,48 @@
         if (membersSelect) {
             membersSelect.classList.add('form-control');
         }
+
+        // Team Lead Sync Logic
+        const leadSelect = document.getElementById('{{ form.lead.id_for_label }}');
+
+        function enforceLeadSelection() {
+            const leadId = leadSelect.value;
+            if (leadId && membersSelect) {
+                // Find option with value == leadId
+                for (let i = 0; i < membersSelect.options.length; i++) {
+                    if (membersSelect.options[i].value === leadId) {
+                        membersSelect.options[i].selected = true;
+                        break;
+                    }
+                }
+            }
+        }
+
+        if (leadSelect && membersSelect) {
+            // Unselect previous lead if needed? 
+            // Requirement says: "uncheck only after the employee is unselected from the team lead"
+            // This implies if I change lead FROM User A TO User B, User A *can* be unchecked now.
+            // But User B *must* be checked.
+
+            // Initial check
+            enforceLeadSelection();
+
+            // On Lead Change
+            leadSelect.addEventListener('change', function () {
+                enforceLeadSelection();
+            });
+
+            // On Members Change (prevent deselection)
+            membersSelect.addEventListener('change', function () {
+                // If the user tries to deselect the current lead, re-select them.
+                // We can just call enforceLeadSelection() to ensure they are selected.
+                // It might seem jumpy if they click it and it instantly comes back, but it works.
+                enforceLeadSelection();
+            });
+
+            // Check if lead is deselected in members list on click (for better UX, maybe alert?)
+            // But change event covers the enforcement.
+        }
     });
 </script>
 {% endblock %}

@@ -8,6 +8,7 @@ django-filter
 django-model-utils
 django-extensions
 django-ipware
+django-recaptcha
 
 # --- Database ---
 psycopg2-binary
@@ -39,6 +40,7 @@ django-announcements
 # --- Utilities ---
 python-decouple
 python-dotenv
+python-dateutil
 pytz
 Pillow
 beautifulsoup4

@@ -61,6 +61,7 @@
                             <th>Allocated</th>
                             <th>Carried Forward</th>
                             <th>Total Entitlement</th>
+                            <th>Actions</th>
                             <th>Created</th>
                         </tr>
                     </thead>
@@ -77,6 +78,12 @@
                             <td>{{ alloc.carried_forward_days }}</td>
                             <td>
                                 <span class="badge bg-info text-dark">{{ alloc.total_days }} days</span>
+                            </td>
+                            <td>
+                                <a href="{% url 'leaves:admin_allocation_edit' alloc.pk %}"
+                                    class="btn btn-sm btn-outline-primary">
+                                    <i class="fas fa-edit"></i> Edit
+                                </a>
                             </td>
                             <td>{{ alloc.created_at|date:"M d, Y" }}</td>
                         </tr>

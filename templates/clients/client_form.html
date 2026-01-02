@@ -5,34 +5,65 @@
 {% endblock %}
 
 {% block content %}
-<div style="max-width: 600px; margin: 0 auto;">
-    <div class="card">
-        <form method="post">
-            {% csrf_token %}
-
-            {% if form.non_field_errors %}
-            <div class="message-error" style="padding: 10px; margin-bottom: 10px;">
-                {{ form.non_field_errors }}
-            </div>
-            {% endif %}
-
-            {% for field in form %}
-            <div style="margin-bottom: 15px;">
-                <label for="{{ field.id_for_label }}" style="display: block; margin-bottom: 5px;">{{ field.label}}</label>
-                {{ field }}
-                {% if field.errors %}
-                <div style="color: red; font-size: 0.8rem;">
-                    {{ field.errors }}
+<div class="row justify-content-center animate-entry">
+    <div class="col-lg-7 col-md-9">
+        <div class="modern-card">
+            <div class="modern-card-header">
+                <div class="d-flex align-items-center justify-content-between">
+                    <div>
+                        <h4 class="modern-card-title">
+                            {% if object %}Edit Client{% else %}New Client{% endif %}
+                        </h4>
+                        <p class="modern-card-subtitle">
+                            {% if object %} Update client details and contact info {% else %} Add a new client to your workspace {% endif %}
+                        </p>
+                    </div>
+                    <div class="text-primary bg-light rounded-circle p-3 d-flex align-items-center justify-content-center"
+                        style="width: 50px; height: 50px;">
+                        <i class="fas fa-user-tie fa-lg"></i>
+                    </div>
                 </div>
-                {% endif %}
             </div>
-            {% endfor %}
 
-            <div style="margin-top: 20px;">
-                <button type="submit" class="btn btn-primary">Save Client</button>
-                <a href="{% url 'clients:list' %}" class="btn btn-secondary" style="margin-left: 10px;">Cancel</a>
+            <div class="modern-card-body">
+                <form method="post" novalidate>
+                    {% csrf_token %}
+
+                    {% if form.non_field_errors %}
+                    <div class="alert alert-danger shadow-sm border-0 mb-4" role="alert">
+                        <div class="d-flex">
+                            <i class="fas fa-exclamation-circle me-3 mt-1"></i>
+                            <div>
+                                {% for error in form.non_field_errors %}
+                                <div>{{ error }}</div>
+                                {% endfor %}
+                            </div>
+                        </div>
+                    </div>
+                    {% endif %}
+
+                    {# Manually rendering fields to apply custom classes easily if needed, or using crispy with updated settings #}
+                    {# Assuming crispy forms is configured to use bootstrap5 which is good, but we want our custom styles on top #}
+
+                    {% load crispy_forms_tags %}
+
+                    {% for field in form %}
+                    <div class="mb-4">
+                        {{ field|as_crispy_field }}
+                    </div>
+                    {% endfor %}
+
+                    <div class="d-flex justify-content-end gap-3 mt-5 pt-3 border-top">
+                        <a href="{% url 'clients:list' %}" class="btn-modern-secondary text-decoration-none">
+                            Cancel
+                        </a>
+                        <button type="submit" class="btn-modern-primary">
+                            {% if object %}Save Changes{% else %}Create Client{% endif %}
+                        </button>
+                    </div>
+                </form>
             </div>
-        </form>
+        </div>
     </div>
 </div>
 {% endblock %}

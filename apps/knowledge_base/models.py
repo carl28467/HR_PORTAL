@@ -24,6 +24,8 @@ class KnowledgeArticle(TimeStampedModel):
     image = models.ImageField(upload_to='knowledge_articles/', blank=True, null=True)
     status = models.CharField(max_length=20, choices=STATUS_CHOICES, default='DRAFT')
     visible_to_clients = models.BooleanField(default=True)
+    helpful_votes = models.PositiveIntegerField(default=0)
+    unhelpful_votes = models.PositiveIntegerField(default=0)
 
     def __str__(self):
         return self.title

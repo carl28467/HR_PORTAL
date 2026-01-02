@@ -17,6 +17,7 @@ urlpatterns = [
     path('employees/', views_admin.EmployeeListView.as_view(), name='employee_list'),
     path('employees/add/', views_admin.EmployeeCreateView.as_view(), name='employee_create'),
     path('employees/<int:pk>/edit/', views_admin.EmployeeUpdateView.as_view(), name='employee_update'),
+    path('employees/<int:pk>/delete/', views_admin.EmployeeDeleteView.as_view(), name='employee_delete'),
     path('employees/<int:pk>/', views_admin.EmployeeDetailView.as_view(), name='employee_detail'),
     
     # Password Reset URLs

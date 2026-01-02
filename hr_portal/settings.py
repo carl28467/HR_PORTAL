@@ -65,6 +65,7 @@ INSTALLED_APPS = [
     "apps.timecards",
     "crispy_forms",
     "crispy_bootstrap5",
+    "django_recaptcha",
 ]
 
 CRISPY_ALLOWED_TEMPLATE_PACKS = "bootstrap5"
@@ -155,6 +156,7 @@ USE_TZ = True
 # https://docs.djangoproject.com/en/5.1/howto/static-files/
 
 STATIC_URL = "static/"
+STATICFILES_DIRS = [BASE_DIR / "static"]
 MEDIA_URL = "/media/"
 MEDIA_ROOT = BASE_DIR / "media"
 
@@ -174,5 +176,11 @@ CSRF_COOKIE_SECURE = False # Dev
 SESSION_COOKIE_SECURE = False # Dev
 CSRF_COOKIE_HTTPONLY = False 
 
+# reCAPTCHA Settings
+# GOOGLE TEST KEYS (Change these in production)
+RECAPTCHA_PUBLIC_KEY = '6LeIxAcTAAAAAJcZVRqyHh71UMIEGNQ_MXjiZKhI'
+RECAPTCHA_PRIVATE_KEY = '6LeIxAcTAAAAAGG-vFI1TnRWxMZNFuojJ4WifJWe'
+# Silence test key error for development
+SILENCED_SYSTEM_CHECKS = ['django_recaptcha.recaptcha_test_key_error']
 
  

@@ -1,5 +1,5 @@
 from django import forms
-from .models import LeaveRequest
+from .models import LeaveRequest, LeavePolicy
 from django.core.exceptions import ValidationError
 from django.utils import timezone
 
@@ -31,3 +31,18 @@ class LeaveRequestForm(forms.ModelForm):
 
 class LeaveActionForm(forms.Form):
     note = forms.CharField(required=False, widget=forms.Textarea(attrs={'rows': 2, 'class': 'form-control', 'placeholder': 'Optional review note'}))
+
+class LeavePolicyForm(forms.ModelForm):
+    class Meta:
+        model = LeavePolicy
+        fields = ['role', 'leave_type', 'annual_quota', 'carry_forward_allowed', 'max_carry_forward']
+        widgets = {
+            'role': forms.Select(attrs={'class': 'form-select'}),
+            'leave_type': forms.Select(attrs={'class': 'form-select'}),
+            'annual_quota': forms.NumberInput(attrs={'class': 'form-control', 'min': '0'}),
+            'max_carry_forward': forms.NumberInput(attrs={'class': 'form-control', 'min': '0', 'placeholder': 'Optional (Leave blank for unlimited)'}),
+            'carry_forward_allowed': forms.CheckboxInput(attrs={'class': 'form-check-input'}),
+        }
+        help_texts = {
+             'max_carry_forward': 'Max days to carry forward. Leave blank for no limit.',
+        }

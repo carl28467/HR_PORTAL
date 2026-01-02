@@ -1,4 +1,6 @@
-from django.views.generic import ListView, FormView, UpdateView, DetailView
+from django.views.generic import ListView, FormView, UpdateView, DetailView, DeleteView
+from django.views.generic import ListView, FormView, UpdateView, DetailView, DeleteView
+from django.db.models.deletion import ProtectedError
 from django.contrib.auth.mixins import LoginRequiredMixin, PermissionRequiredMixin
 from django.urls import reverse_lazy
 from django.contrib import messages
@@ -144,3 +146,41 @@ class EmployeeDetailView(LoginRequiredMixin, DetailView):
         # Add team info (List of memberships)
         context['team_memberships'] = TeamMember.objects.filter(user=self.object).select_related('team')
         return context
+
+class EmployeeDeleteView(LoginRequiredMixin, DeleteView):
+    model = User
+    template_name = "accounts/employee_confirm_delete.html"
+    success_url = reverse_lazy('accounts:employee_list')
+    context_object_name = "employee"
+
+    def dispatch(self, request, *args, **kwargs):
+        if not request.user.has_perm('user.delete'):
+            messages.error(request, "You do not have permission to delete users.")
+            return redirect('accounts:employee_list')
+        return super().dispatch(request, *args, **kwargs)
+
+    def delete(self, request, *args, **kwargs):
+        user = self.get_object()
+        if user == request.user:
+             messages.error(request, "You cannot delete yourself.")
+             return redirect('accounts:employee_list')
+             
+        try:
+            # Manually delete to ensure we catch the ProtectedError
+            user.delete()
+            messages.success(request, f"Employee {user.email} deleted successfully.")
+            return redirect(self.success_url)
+        except ProtectedError as e:
+             # Handle protected foreign keys
+             protected_objects = list(e.protected_objects)
+             msg = f"Cannot delete employee because they are referenced by {len(protected_objects)} objects (e.g., {protected_objects[0]._meta.verbose_name}). Please reassign these items first."
+             messages.error(request, msg)
+             return redirect('accounts:employee_list')
+        except Exception as e:
+             # Fallback to catch everything and show type for debugging if needed
+             if "ProtectedError" in type(e).__name__:
+                 # Should have been caught above, but just in case
+                 messages.error(request, f"Cannot delete: Referenced by protected objects. ({e})")
+             else:
+                 messages.error(request, f"Could not delete user: {type(e).__name__} - {e}")
+             return redirect('accounts:employee_list')

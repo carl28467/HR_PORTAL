@@ -291,8 +291,7 @@
                         {{ member.user.first_name|first|default:member.user.username|first|upper }}
                     </div>
                     <div class="flex-grow-1">
-                        <h6 class="mb-0 small fw-bold text-dark">{{
-                            member.user.get_full_name|default:member.user.username }}</h6>
+                        <h6 class="mb-0 small fw-bold text-dark">{{ member.user.get_full_name|default:member.user.username }}</h6>
                         <span class="badge text-bg-secondary small">{{ member.role }}</span>
                     </div>
                 </li>
